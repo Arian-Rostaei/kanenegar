@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: kanenegar-publish
@@ -63,28 +61,23 @@ jobs:
           for f in robots.txt sitemap.xml 404.html favicon.ico CNAME; do
             [ -f "$f" ] && cp "$f" _site/ || true
           done
+          touch _site/.nojekyll
 
       - name: بررسی فایل‌های انتشار
         run: |
-          test -f _site/index.html || { echo "::error::index.html در _site نیست"; exit 1; }
-          test -f _site/app.js || { echo "::error::app.js در _site نیست"; exit 1; }
+          test -f _site/index.html || { echo "::error::index.html نیست"; exit 1; }
+          test -f _site/app.js || { echo "::error::app.js نیست"; exit 1; }
           test -f _site/data/articles.js || { echo "::error::data/articles.js نیست"; exit 1; }
-          n=$(find _site -type f | wc -l)
-          echo "تعداد فایل‌ها: $n"
-          ls -la _site _site/data
-          [ "$n" -ge 4 ] || { echo "::error::فایل‌های انتشار ناقص است"; exit 1; }
+          echo "تعداد فایل‌ها: $(find _site -type f | wc -l)"
 
-      - name: آپلود artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          name: github-pages
-          path: _site
-          retention-days: 1
-
-      - uses: actions/configure-pages@v5
-
-      - name: استقرار روی Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages
+      - name: انتشار روی شاخهٔ gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name  "kanenegar-agent"
+          git config user.email "agent@kanenegar.local"
+          git add -A
+          git commit -qm "deploy $(date -u +%F-%H%M)"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
