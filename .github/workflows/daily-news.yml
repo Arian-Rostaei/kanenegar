@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: daily-news
+  group: kanenegar-publish
   cancel-in-progress: false
 
 jobs:
@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -30,29 +32,28 @@ jobs:
         env:
           AGENT_LLM_PROVIDER: ${{ vars.AGENT_LLM_PROVIDER || 'openai' }}
           AGENT_LLM_API_KEY: ${{ secrets.AGENT_LLM_API_KEY }}
-          AGENT_LLM_BASE_URL: ${{ vars.AGENT_LLM_BASE_URL || '' }}
-          AGENT_LLM_MODEL: ${{ vars.AGENT_LLM_MODEL || '' }}
+          AGENT_LLM_BASE_URL: ${{ vars.AGENT_LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}
+          AGENT_LLM_MODEL: ${{ vars.AGENT_LLM_MODEL || 'moonshotai/kimi-k2-instruct' }}
           AGENT_MAX_NEW: ${{ vars.AGENT_MAX_NEW || '6' }}
         run: python3 agent/pipeline.py
 
-      - name: ذخیرهٔ دادهٔ به‌روزشده در مخزن
+      - name: کامیت آرشیو (فقط افزودنی)
         run: |
           git config user.name  "kanenegar-agent"
           git config user.email "agent@kanenegar.local"
           git add data/articles.js data/articles.json
           if git diff --cached --quiet; then
-            echo "خبر تازه‌ای نبود؛ چیزی کامیت نشد."
+            echo "تغییری نبود."
           else
-            git commit -m "news: به‌روزرسانی $(date -u +%F-%H%M)"
-            for i in 1 2 3; do
+            git commit -m "news: $(date -u +%F-%H%M)"
+            for i in 1 2 3 4; do
               if git push; then break; fi
-              echo "push رد شد؛ همگام‌سازی و تلاش دوباره ($i)…"
               git pull --rebase origin main || git rebase --abort || true
-              sleep 5
+              sleep 6
             done
           fi
 
-      - name: آماده‌سازی فایل‌های انتشار
+      - name: آماده‌سازی انتشار
         run: |
           mkdir -p _site
           cp -r index.html app.js data _site/
@@ -61,9 +62,7 @@ jobs:
           done
 
       - uses: actions/configure-pages@v5
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
-
       - uses: actions/deploy-pages@v4
