@@ -55,14 +55,36 @@ jobs:
 
       - name: آماده‌سازی انتشار
         run: |
+          rm -rf _site
           mkdir -p _site
-          cp -r index.html app.js data _site/
+          cp index.html _site/
+          cp app.js _site/
+          cp -r data _site/
           for f in robots.txt sitemap.xml 404.html favicon.ico CNAME; do
             [ -f "$f" ] && cp "$f" _site/ || true
           done
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: بررسی فایل‌های انتشار
+        run: |
+          test -f _site/index.html || { echo "::error::index.html در _site نیست"; exit 1; }
+          test -f _site/app.js || { echo "::error::app.js در _site نیست"; exit 1; }
+          test -f _site/data/articles.js || { echo "::error::data/articles.js نیست"; exit 1; }
+          n=$(find _site -type f | wc -l)
+          echo "تعداد فایل‌ها: $n"
+          ls -la _site _site/data
+          [ "$n" -ge 4 ] || { echo "::error::فایل‌های انتشار ناقص است"; exit 1; }
+
+      - name: آپلود artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: "_site"
-      - uses: actions/deploy-pages@v4
+          name: github-pages
+          path: _site
+          retention-days: 1
+
+      - uses: actions/configure-pages@v5
+
+      - name: استقرار روی Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
