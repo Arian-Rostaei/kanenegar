@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: price-refresh
+  group: kanenegar-publish
   cancel-in-progress: false
 
 jobs:
@@ -19,32 +19,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: گرفتن قیمت‌های زنده و تاریخچه
+      - name: قیمت و تاریخچه
         run: python3 agent/prices.py
 
-      - name: کامیت قیمت‌ها و تاریخچه
+      - name: کامیت قیمت‌ها
         run: |
           git config user.name  "kanenegar-agent"
           git config user.email "agent@kanenegar.local"
           git add data/prices-live.js data/market-history.js
           if git diff --cached --quiet; then
-            echo "قیمت تغییری نکرده بود."
+            echo "تغییری نبود."
           else
-            git commit -m "prices: hourly refresh"
-            for i in 1 2 3; do
+            git commit -m "prices: $(date -u +%F-%H%M)"
+            for i in 1 2 3 4; do
               if git push; then break; fi
-              echo "push رد شد؛ همگام‌سازی و تلاش دوباره ($i)…"
               git pull --rebase origin main || git rebase --abort || true
-              sleep 5
+              sleep 6
             done
           fi
 
-      - name: آماده‌سازی فایل‌های انتشار
+      - name: آماده‌سازی انتشار
         run: |
           mkdir -p _site
           cp -r index.html app.js data _site/
@@ -53,9 +54,7 @@ jobs:
           done
 
       - uses: actions/configure-pages@v5
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
-
       - uses: actions/deploy-pages@v4
