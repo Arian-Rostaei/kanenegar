@@ -1,20 +1,4 @@
-/* ۱) پاک‌سازی نمایشی: خبرهایی که تیترشان فارسی نیست یا بدنهٔ خالی دارند حذف می‌شوند
-      (باقی‌ماندهٔ اجراهای قبل از خود-بازبینی). این کار قبل از رندر app.js انجام می‌شود. */
-(function(){
-  var A = window.ARTICLES_DATA;
-  if (Array.isArray(A)) {
-    for (var i = A.length - 1; i >= 0; i--) {
-      var a = A[i] || {};
-      var t = a.title || "";
-      var fa = (t.match(/[\u0600-\u06FF]/g) || []).length;
-      var la = (t.match(/[A-Za-z]/g) || []).length;
-      var bodyOk = Array.isArray(a.body) && a.body.length > 0;
-      if (fa === 0 || fa < la || !bodyOk) A.splice(i, 1);
-    }
-  }
-})();
-
-/* ۲) نمایش درست اعداد: توکن‌های ترکیبی مثل 3Q26 لاتین می‌مانند؛ اعداد خالص فارسی می‌شوند. */
+/* نمایش اعداد: توکن‌های ترکیبی مثل 3Q26 لاتین می‌مانند؛ اعداد خالص فارسی می‌شوند. */
 window.faNum = function (v) {
   var s = String(v), out = "";
   for (var i = 0; i < s.length; i++) {
@@ -23,23 +7,19 @@ window.faNum = function (v) {
       var a = i, b = i;
       while (a > 0 && /[A-Za-z0-9]/.test(s[a - 1])) a--;
       while (b < s.length - 1 && /[A-Za-z0-9]/.test(s[b + 1])) b++;
-      var token = s.slice(a, b + 1);
-      out += /[A-Za-z]/.test(token) ? ch : "۰۱۲۴۵۶۷۸۹"[+ch];
+      out += /[A-Za-z]/.test(s.slice(a, b + 1)) ? ch : "۰۱۲۳۴۵۶۷۸۹"[+ch];
     } else out += ch;
   }
   return out;
 };
 
-/* ۳) صفحه‌بندی: ۱۵ خبر اول + دکمهٔ قدیمی‌تر | ۳ منبع اول + دکمهٔ بقیه */
-(function(){
-  var FEED_STEP = 15;
-  var SRC_LIMIT = 3;
-  var feedLimit = FEED_STEP;
-  var srcExpanded = false;
+/* صفحه‌بندی: ۱۵ خبر + دکمهٔ قدیمی‌تر | ۳ منبع + دکمهٔ بقیه. هیچ خبری حذف نمی‌شود. */
+(function () {
+  var STEP = 15, SRC = 3, limit = STEP, expanded = false;
 
-  function ensureBtn(anchor, id){
+  function btn(anchor, id) {
     var b = document.getElementById(id);
-    if(!b){
+    if (!b) {
       b = document.createElement("button");
       b.id = id;
       b.className = "btn btn-ghost";
@@ -49,56 +29,42 @@ window.faNum = function (v) {
     return b;
   }
 
-  function applyFeed(){
-    var grid = document.getElementById("articleGrid");
-    if(!grid) return;
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
-    var btn = ensureBtn(grid, "feedMore");
-    if(!cards.length){ btn.style.display="none"; return; }
-    cards.forEach(function(c,i){ c.style.display = (i < feedLimit) ? "" : "none"; });
-    if(cards.length <= feedLimit){
-      btn.style.display = "none";
-    } else {
-      btn.style.display = "block";
-      btn.textContent = "دیدن اخبار قدیمی‌تر ↓ (" + (cards.length - feedLimit) + " خبر مانده)";
-      btn.onclick = function(){ feedLimit += FEED_STEP; applyFeed(); };
+  function feed() {
+    var g = document.getElementById("articleGrid");
+    if (!g) return;
+    var cards = [].slice.call(g.querySelectorAll(".card"));
+    var b = btn(g, "feedMore");
+    if (!cards.length) { b.style.display = "none"; return; }
+    cards.forEach(function (c, i) { c.style.display = i < limit ? "" : "none"; });
+    if (cards.length <= limit) { b.style.display = "none"; }
+    else {
+      b.style.display = "block";
+      b.textContent = "دیدن اخبار قدیمی‌تر ↓ (" + (cards.length - limit) + " خبر مانده)";
+      b.onclick = function () { limit += STEP; feed(); };
     }
   }
 
-  function applySources(){
-    var list = document.getElementById("srcList");
-    if(!list) return;
-    var items = Array.prototype.slice.call(list.children);
-    var btn = ensureBtn(list, "srcMore");
-    if(items.length <= SRC_LIMIT){ btn.style.display="none"; }
-    items.forEach(function(el,i){ el.style.display = (srcExpanded || i < SRC_LIMIT) ? "" : "none"; });
-    if(items.length > SRC_LIMIT){
-      btn.style.display = "block";
-      btn.textContent = srcExpanded
-        ? "نمایش کمتر ↑"
-        : "دیدن بقیهٔ منابع ↓ (" + (items.length - SRC_LIMIT) + " منبع دیگر)";
-      btn.onclick = function(){ srcExpanded = !srcExpanded; applySources(); };
-    }
+  function sources() {
+    var l = document.getElementById("srcList");
+    if (!l) return;
+    var items = [].slice.call(l.children);
+    var b = btn(l, "srcMore");
+    items.forEach(function (el, i) { el.style.display = (expanded || i < SRC) ? "" : "none"; });
+    if (items.length <= SRC) { b.style.display = "none"; return; }
+    b.style.display = "block";
+    b.textContent = expanded ? "نمایش کمتر ↑"
+      : "دیدن بقیهٔ منابع ↓ (" + (items.length - SRC) + " منبع دیگر)";
+    b.onclick = function () { expanded = !expanded; sources(); };
   }
 
-  function hook(){
-    var grid = document.getElementById("articleGrid");
-    var list = document.getElementById("srcList");
-    if(grid){
-      new MutationObserver(function(){ feedLimit = FEED_STEP; applyFeed(); })
-        .observe(grid, {childList:true});
-    }
-    if(list){
-      new MutationObserver(function(){ applySources(); })
-        .observe(list, {childList:true});
-    }
-    applyFeed();
-    applySources();
+  function hook() {
+    var g = document.getElementById("articleGrid"), l = document.getElementById("srcList");
+    if (g) new MutationObserver(function () { limit = STEP; feed(); }).observe(g, { childList: true });
+    if (l) new MutationObserver(sources).observe(l, { childList: true });
+    feed(); sources();
   }
 
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", function(){ setTimeout(hook, 0); });
-  } else {
-    setTimeout(hook, 0);
-  }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(hook, 0); });
+  else setTimeout(hook, 0);
 })();
