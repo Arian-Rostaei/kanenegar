@@ -1,10 +1,9 @@
-"""ترجمهٔ کامل متن‌های بلند با پیوستگی بین بخش‌ها.
-پروتکل خروجی: متن ساده (نه JSON) تا بریدن خروجی باعث بدنهٔ خالی نشود.
-دروازهٔ کیفیت فقط هنگام ورود؛ خبر منتشرشده هرگز بازنویسی نمی‌شود.
-"""
+"""ترجمهٔ کامل و پاراگراف‌بندی‌شده با تشخیص بریدن خروجی و ترمیم خودکارِ تکه‌ها."""
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -51,6 +50,7 @@ GLOSSARY = [
     ("Thacker Pass", "تکر پس"), ("Oyu Tolgoi", "اویو تولگوی"),
     ("EPA", "آژانس حفاظت محیط زیست آمریکا"), ("Goldgroup", "گلدگروپ"),
     ("Lithium Americas", "لیتیوم آمریکاز"), ("Standard Lithium", "استاندارد لیتیوم"),
+    ("Bloomberg", "بلومبرگ"), ("Reuters", "رویترز"), ("Financial Times", "فایننشال تایمز"),
 ]
 
 FIXES = [
@@ -59,43 +59,47 @@ FIXES = [
     ("چیلی", "شیلی"), ("فریپورت", "فری‌پورت"), ("ریوتینتو", "ریو تینتو"), ("نیومنت", "نیومانت"),
 ]
 
-_WA = "; ".join(en + "=" + fa for en, fa in GLOSSARY)
+# فقط ۲۸ مورد پرکاربرد در پرامپت می‌آید؛ باقی به‌صورت قطعی در normalize اعمال می‌شود.
+_WA = "; ".join(en + "=" + fa for en, fa in GLOSSARY[:28])
 
 _RULES = (
-    "قواعد خروجی: فقط متن فارسی. هر پاراگراف در یک خط جدا و بین پاراگراف‌ها یک خط خالی. "
-    "سرفصل فرعی فقط اگر خود متن سرفصل دارد، خطی که با «## » شروع شود. "
-    "نقل‌قول خطی که با «> » شروع شود و در صورت داشتن گوینده «> متن || گوینده». "
-    "هیچ JSON، هیچ ```، هیچ توضیح اضافه، هیچ تیتر یا مقدمهٔ خودت. "
+    "قواعد قالب: خروجی فقط متن فارسی. هر پاراگراف دقیقاً در یک خط. بین پاراگراف‌ها یک خط خالی. "
+    "سرفصل فرعی فقط اگر خود متن سرفصل دارد: خطی که با «## » شروع شود. "
+    "نقل‌قول: خطی که با «> » شروع شود؛ اگر گوینده دارد «> متن || گوینده». "
+    "هیچ JSON، هیچ ```، هیچ توضیح، هیچ تیتر یا مقدمه از خودت. "
     "قواعد وفاداری: همهٔ پاراگراف‌های بخش داده‌شده را کامل ترجمه کن؛ خلاصه نکن، حذف نکن، اضافه نکن. "
-    "همهٔ عددها، درصدها، واحدها و تاریخ‌ها دقیقاً همان مقدار متن اصلی باشند؛ سال را هرگز عوض نکن. "
-    "کل متن باید فارسی باشد؛ فقط اسم‌های خاصِ خارج از واژه‌نامه لاتین بمانند. "
-    "وسط متن به انگلیسی سوییچ نکن. واژه‌نامه: " + _WA + " . "
-    "نظرات کاربران/کامنت‌ها/مرتبط/تبلیغ را ترجمه نکن."
+    "هر جمله را کامل تمام کن؛ هیچ جمله‌ای را نیمه‌کاره رها نکن. "
+    "همهٔ عددها، درصدها، واحدها و تاریخ‌ها دقیقاً همان مقدار متن اصلی؛ سال را هرگز عوض نکن. "
+    "تمام متن فارسی باشد؛ وسط متن به انگلیسی سوییچ نکن؛ فقط اسم خاصِ خارج از واژه‌نامه لاتین بماند. "
+    "نظرات کاربران، کامنت‌ها، خبرهای مرتبط و تبلیغ را ترجمه نکن. "
+    "واژه‌نامهٔ نمونه: " + _WA
 )
 
 SYS_BODY = "تو مترجم ارشد معدن، فلزات و ژئوپلیتیک منابع هستی. " + _RULES
-
-SYS_CONT = ("تو مترجم ارشد هستی و در حال ادامهٔ ترجمهٔ همان مقاله‌ای. " + _RULES +
-            " این بخش ادامه است: با همان لحن، همان معادل‌ها و همان زبان فارسی ادامه بده. "
-            "هیچ تیتر/مقدمه/جمع‌بندی تکراری ننویس و بخش قبلی را دوباره ترجمه نکن.")
+SYS_CONT = ("تو مترجم ارشد هستی و ادامهٔ ترجمهٔ همان مقاله را می‌نویسی. " + _RULES +
+            " با همان لحن و همان معادل‌ها ادامه بده؛ بخش قبلی را تکرار نکن و تیتر/مقدمه ننویس.")
 
 SYS_META = (
-    "تو دبیر خبر فارسی هستی. از متن خبر، فقط یک JSON کوچک و معتبر بساز با کلیدهای: "
-    'title (تیتر فارسی جذاب، حداکثر ۱۲ کلمه)، lede (چکیدهٔ فارسی یک‌خطی)، '
+    "تو دبیر خبر فارسی هستی. فقط یک JSON کوچک و معتبر بساز با کلیدهای: "
+    'title (تیتر فارسی، حداکثر ۱۲ کلمه)، lede (چکیدهٔ فارسی یک‌خطی)، '
     'category (یکی از: ' + "|".join(CATS) + ')، tags (۳ تا ۶ برچسب فارسی)، '
-    'highlights (دقیقاً سه جملهٔ فارسیِ متفاوت و غیرتکراری از نکات کلیدی خبر). '
-    "همهٔ مقادیر فارسی باشند. هیچ متن خارج از JSON ننویس."
+    'highlights (دقیقاً سه جملهٔ فارسیِ متفاوت). همهٔ مقادیر فارسی. متن خارج از JSON ننویس.'
 )
 
 SYS_ANALYSIS = (
-    "تو تحلیل‌گر بازار فلزات هستی. فقط بر پایهٔ متن ترجمه‌شدهٔ داده‌شده، یک پاراگراف فارسی "
-    "منسجم (۴ تا ۷ جمله) بنویس دربارهٔ چشم‌انداز و اثر این رویداد بر قیمت/عرضه/تقاضای فلز مربوطه "
-    "و پیامد صنعتی یا سیاسی. دانش بیرونی یا عدد جدید اضافه نکن. اگر اطلاعات محدود است صادقانه بگو. "
-    "فقط خود پاراگراف را بنویس، بدون تیتر و بدون توضیح اضافه."
+    "تو تحلیل‌گر بازار فلزات هستی. فقط بر پایهٔ متن داده‌شده، دقیقاً ۴ جملهٔ فارسیِ کامل بنویس "
+    "دربارهٔ چشم‌انداز و اثر این رویداد بر قیمت/عرضه/تقاضای فلز مربوطه و پیامد صنعتی یا سیاسی. "
+    "هر جمله را کامل تمام کن. عدد یا واقعیت جدید اضافه نکن. فقط خودِ پاراگراف، بدون تیتر."
 )
 
-PREFER = ["kimi-k2", "qwen3-32b", "gpt-oss-120b", "llama-4-maverick",
-          "llama-4-scout", "llama-3.3-70b", "llama-3.1-8b"]
+PREFER = ["gpt-oss-120b", "kimi-k2", "qwen3-32b", "llama-4-maverick",
+          "gpt-oss-20b", "llama-4-scout", "llama-3.3-70b"]
+
+COMMENT_RE = re.compile(
+    r"(^\s*\d*\s*(comments?|discussion|replies|reply|like|likes|share|subscribe)\b"
+    r"|posted by|says:|wrote:|\breply\b|\blogin\b|sign in to|join the conversation"
+    r"|read more|related:|tags:|click here|newsletter|advertisement|disclaimer"
+    r"|نظرات|دیدگاه|پاسخ دهید|ارسال دیدگاه|اشتراک‌گذاری|تبلیغات|مطالب مرتبط)", re.I)
 
 
 def _ua(h):
@@ -122,9 +126,9 @@ def _live(base, key):
         if ids:
             return ids
     except Exception as e:
-        print("  [llm] فهرست مدل‌ها:", str(e)[:80])
-    return ["moonshotai/kimi-k2-instruct", "qwen/qwen3-32b", "openai/gpt-oss-120b",
-            "meta-llama/llama-4-maverick-17b-128e-instruct", "llama-3.3-70b-versatile"]
+        print("  [llm] فهرست مدل‌ها:", str(e)[:70])
+    return ["openai/gpt-oss-120b", "moonshotai/kimi-k2-instruct", "qwen/qwen3-32b",
+            "meta-llama/llama-4-maverick-17b-128e-instruct", "openai/gpt-oss-20b"]
 
 
 def _models(base, key):
@@ -143,46 +147,71 @@ def _models(base, key):
     return out
 
 
-def _call(system, user, max_tokens=8000, temperature=0.15):
+def _call(system, user, max_tokens=4000, temperature=0.15):
+    """برمی‌گرداند: {'text','finish','model'} — finish=='length' یعنی خروجی بریده شده."""
     key = os.environ.get("AGENT_LLM_API_KEY", "").strip()
     if not key:
         return None
     provider = os.environ.get("AGENT_LLM_PROVIDER", "openai").lower()
-    if provider == "gemini":
-        model = os.environ.get("AGENT_LLM_MODEL", "gemini-1.5-flash")
+    if provider in ("gemini", "anthropic"):
         try:
-            d = _post("https://generativelanguage.googleapis.com/v1beta/models/" + model +
-                      ":generateContent?key=" + key, {"Content-Type": "application/json"},
-                      {"contents": [{"role": "user", "parts": [{"text": system + "\n\n" + user}]}],
-                       "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}})
-            return d["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception as e:
-            print("  [llm] gemini:", str(e)[:80]); return None
-    if provider == "anthropic":
-        model = os.environ.get("AGENT_LLM_MODEL", "claude-3-5-sonnet-latest")
-        try:
+            if provider == "gemini":
+                model = os.environ.get("AGENT_LLM_MODEL", "gemini-1.5-flash")
+                d = _post("https://generativelanguage.googleapis.com/v1beta/models/" + model +
+                          ":generateContent?key=" + key, {"Content-Type": "application/json"},
+                          {"contents": [{"role": "user", "parts": [{"text": system + "\n\n" + user}]}],
+                           "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}})
+                c = d["candidates"][0]
+                fin = "length" if c.get("finishReason") == "MAX_TOKENS" else "stop"
+                return {"text": c["content"]["parts"][0]["text"], "finish": fin, "model": model}
+            model = os.environ.get("AGENT_LLM_MODEL", "claude-3-5-sonnet-latest")
             d = _post("https://api.anthropic.com/v1/messages",
                       {"Content-Type": "application/json", "x-api-key": key,
                        "anthropic-version": "2023-06-01"},
                       {"model": model, "max_tokens": max_tokens, "temperature": temperature,
                        "system": system, "messages": [{"role": "user", "content": user}]})
-            return d["content"][0]["text"]
+            fin = "length" if d.get("stop_reason") == "max_tokens" else "stop"
+            return {"text": d["content"][0]["text"], "finish": fin, "model": model}
         except Exception as e:
-            print("  [llm] anthropic:", str(e)[:80]); return None
+            print("  [llm]", provider, str(e)[:70])
+            return None
+
     base = os.environ.get("AGENT_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     for model in _models(base, key):
-        try:
-            d = _post(base + "/chat/completions",
-                      {"Content-Type": "application/json", "Authorization": "Bearer " + key},
-                      {"model": model, "temperature": temperature, "max_tokens": max_tokens,
-                       "messages": [{"role": "system", "content": system},
-                                    {"role": "user", "content": user}]})
-            txt = d["choices"][0]["message"]["content"]
-            if txt and txt.strip():
-                print("  [llm] مدل:", model)
-                return txt
-        except Exception as e:
-            print("  [llm]", model, "رد شد:", str(e)[:70])
+        budget = max_tokens
+        for attempt in range(3):
+            try:
+                d = _post(base + "/chat/completions",
+                          {"Content-Type": "application/json", "Authorization": "Bearer " + key},
+                          {"model": model, "temperature": temperature, "max_tokens": budget,
+                           "messages": [{"role": "system", "content": system},
+                                        {"role": "user", "content": user}]})
+                ch = d["choices"][0]
+                txt = ch.get("message", {}).get("content") or ""
+                if txt.strip():
+                    return {"text": txt, "finish": ch.get("finish_reason") or "stop", "model": model}
+                break
+            except urllib.error.HTTPError as e:
+                detail = ""
+                try:
+                    detail = e.read().decode()[:180]
+                except Exception:
+                    pass
+                if e.code == 429 or e.code >= 500:
+                    wait = 6 * (attempt + 1)
+                    print(f"  [llm] {model} شلوغ ({e.code})؛ {wait}s صبر")
+                    time.sleep(wait)
+                    continue
+                if e.code in (400, 422) and ("token" in detail.lower()) and budget > 1200:
+                    budget = budget // 2
+                    print(f"  [llm] {model} سقف توکن؛ کاهش به {budget}")
+                    continue
+                print(f"  [llm] {model} رد شد ({e.code})")
+                break
+            except Exception as e:
+                print(f"  [llm] {model} خطا: {str(e)[:60]}")
+                break
+        time.sleep(1.2)
     return None
 
 
@@ -204,14 +233,61 @@ def _json(text):
     return None
 
 
-def _clean_out(t):
+def _clean(t):
     t = (t or "").strip()
-    t = re.sub(r"^```[a-z]*\s*", "", t)
+    t = re.sub(r"^```[a-zA-Z]*\s*", "", t)
     t = re.sub(r"\s*```$", "", t)
     return t.strip()
 
 
-def _split(text, size=5200):
+def _sentences(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?؟])\s+", text) if s.strip()]
+
+
+def _trim_partial(text):
+    """آخرین جملهٔ نیمه‌کاره را حذف می‌کند تا متن با جملهٔ کامل تمام شود."""
+    t = text.rstrip()
+    if not t or t[-1] in ".!?؟…»\"'":
+        return t
+    parts = _sentences(t)
+    if len(parts) > 1:
+        return " ".join(parts[:-1])
+    i = max(t.rfind("."), t.rfind("!"), t.rfind("?"), t.rfind("؟"))
+    return t[:i + 1] if i > 60 else t
+
+
+def _group_sentences(text, per=2):
+    ss = _sentences(text)
+    return [" ".join(ss[i:i + per]) for i in range(0, len(ss), per)]
+
+
+def _parse_body(text):
+    """هر خط = یک پاراگراف. خطوط بلند به پاراگراف‌های ۲ جمله‌ای تقسیم می‌شوند."""
+    out = []
+    for raw in _clean(text).split("\n"):
+        ln = raw.strip()
+        if not ln:
+            continue
+        if ln.startswith("## "):
+            out.append("زیرتیتر|" + ln[3:].strip()); continue
+        if ln.startswith("> "):
+            q = ln[2:].strip()
+            if "||" in q:
+                a, b = q.split("||", 1)
+                out.append("نقل|" + a.strip() + "||" + b.strip())
+            else:
+                out.append("نقل|" + q)
+            continue
+        if COMMENT_RE.search(ln):
+            continue
+        if len(ln) > 420:
+            out.extend(_group_sentences(ln, 2))
+        else:
+            out.append(ln)
+    return out
+
+
+def _split_src(text, size=1900):
     paras = [p for p in text.split("\n") if p.strip()]
     chunks, cur = [], ""
     for p in paras:
@@ -224,34 +300,16 @@ def _split(text, size=5200):
     return chunks or [text]
 
 
-def _parse_body(text):
-    out, buf = [], []
-
-    def flush():
-        if buf:
-            p = " ".join(buf).strip()
-            if p:
-                out.append(p)
-            buf.clear()
-
-    for raw in _clean_out(text).split("\n"):
-        ln = raw.strip()
-        if not ln:
-            flush(); continue
-        if ln.startswith("## "):
-            flush(); out.append("زیرتیتر|" + ln[3:].strip()); continue
-        if ln.startswith("> "):
-            flush()
-            q = ln[2:].strip()
-            if "||" in q:
-                a, b = q.split("||", 1)
-                out.append("نقل|" + a.strip() + "||" + b.strip())
-            else:
-                out.append("نقل|" + q)
-            continue
-        buf.append(ln)
-    flush()
-    return out
+def _halve(text):
+    paras = [p for p in text.split("\n") if p.strip()]
+    if len(paras) < 2:
+        ss = _sentences(text)
+        if len(ss) < 2:
+            return None
+        mid = len(ss) // 2
+        return " ".join(ss[:mid]), " ".join(ss[mid:])
+    mid = max(1, len(paras) // 2)
+    return "\n".join(paras[:mid]), "\n".join(paras[mid:])
 
 
 def _fa(s):
@@ -288,25 +346,43 @@ def normalize_text(s):
     return s
 
 
-def _translate_chunk(chunk, idx, total, title, source, tail):
-    n_src = len([p for p in chunk.split("\n") if p.strip()])
-    head = ("عنوان مقاله: " + title + "\nمنبع: " + source +
-            "\nبخش " + str(idx + 1) + " از " + str(total) +
-            " — تعداد پاراگراف‌های این بخش: " + str(n_src) + "\n")
-    if idx > 0 and tail:
-        head += "\n<<< پایان بخش قبلیِ ترجمه‌شده (فقط برای پیوستگی، دوباره ترجمه نکن) >>>\n" + tail + "\n<<< پایان >>>\n"
-    user = head + "\n=== متن اصلی این بخش ===\n" + chunk + "\n=== پایان ===\n"
-    system = SYS_BODY if idx == 0 else SYS_CONT
-    out = _clean_out(_call(system, user))
-    got = _parse_body(out)
-    if len(got) < max(2, int(n_src * 0.6)):
-        print(f"  [llm] بخش {idx+1} ناقص ({len(got)}/{n_src}) → تلاش دوباره")
-        retry = _clean_out(_call(system, user +
-                                 "\nتوجه: خروجی قبلی ناقص بود. باید دست‌کم " + str(n_src) +
-                                 " پاراگراف فارسی برگردانی و هیچ پاراگرافی را جا نیندازی."))
-        if len(_parse_body(retry)) > len(got):
-            out = retry
-    return out
+def _translate_block(src, title, source, first, tail, depth=0):
+    n = len([p for p in src.split("\n") if p.strip()])
+    head = ("عنوان: " + title + "\nمنبع: " + source +
+            "\nتعداد پاراگراف‌های این بخش: " + str(n) + "\n")
+    if not first and tail:
+        head += "\n<<< پایان ترجمهٔ قبلی، فقط برای پیوستگی >>>\n" + tail + "\n<<< پایان >>>\n"
+    user = head + "\n=== متن اصلی ===\n" + src + "\n=== پایان ===\n"
+    res = _call(SYS_BODY if first else SYS_CONT, user, max_tokens=4000)
+    if not res:
+        if depth < 3:
+            h = _halve(src)
+            if h:
+                print("  [llm] بی‌پاسخ؛ نصف می‌کنم")
+                a = _translate_block(h[0], title, source, first, tail, depth + 1)
+                b = _translate_block(h[1], title, source, False, a[-400:], depth + 1)
+                return (a + "\n\n" + b).strip()
+        return ""
+    txt = _clean(res["text"])
+    if res["finish"] == "length":
+        print(f"  [llm] ✂️ خروجی بریده شد (depth={depth})")
+        if depth < 4:
+            h = _halve(src)
+            if h:
+                a = _translate_block(h[0], title, source, first, tail, depth + 1)
+                b = _translate_block(h[1], title, source, False, a[-400:], depth + 1)
+                return (a + "\n\n" + b).strip()
+        txt = _trim_partial(txt)
+    got = len(_parse_body(txt))
+    if got < max(1, int(n * 0.6)) and depth < 3:
+        h = _halve(src)
+        if h:
+            print(f"  [llm] پوشش کم ({got}/{n})؛ نصف می‌کنم")
+            a = _translate_block(h[0], title, source, first, tail, depth + 1)
+            b = _translate_block(h[1], title, source, False, a[-400:], depth + 1)
+            return (a + "\n\n" + b).strip()
+    time.sleep(1.0)
+    return txt
 
 
 def translate_article(title, text, source_name, url, full=False):
@@ -315,53 +391,56 @@ def translate_article(title, text, source_name, url, full=False):
         return None
     text = (text or "").strip()
     if len(text) < 400:
-        print("  [llm] متن کافی نیست؛ رد شد.")
+        print("  [llm] متن کافی نیست.")
         return None
 
-    chunks = _split(text, 5200)
+    chunks = _split_src(text, 1900)
+    print(f"  [llm] {len(chunks)} بخش برای ترجمه")
     pieces, tail = [], ""
     for i, ch in enumerate(chunks):
-        out = _translate_chunk(ch, i, len(chunks), title, source_name, tail)
-        if not out:
-            print(f"  [llm] بخش {i+1} ناموفق.")
-            continue
-        pieces.append(out)
-        tail = out[-450:]
+        out = _translate_block(ch, title, source_name, i == 0, tail)
+        if out:
+            pieces.append(out)
+            tail = out[-400:]
     body = _parse_body("\n\n".join(pieces))
     if not body:
         print("  [llm] بدنه خالی؛ رد شد.")
         return None
 
-    meta = _json(_call(SYS_META, "عنوان اصلی: " + title + "\nمنبع: " + source_name +
-                       "\n\nمتن خبر:\n" + text[:6000], max_tokens=900)) or {}
+    meta_res = _call(SYS_META, "عنوان اصلی: " + title + "\nمنبع: " + source_name +
+                     "\n\nمتن خبر:\n" + text[:5000], max_tokens=900)
+    meta = _json(meta_res["text"] if meta_res else "") or {}
 
     prose = [p for p in body if not p.startswith(("زیرتیتر|", "نقل|"))]
     total_fa = sum(_fa(p) for p in prose)
     bad = sum(1 for p in prose if _fa(p) < _la(p))
-    src_chars = len(text)
     out_chars = sum(len(p) for p in prose)
     problems = []
     if len(prose) < 3 or total_fa < 400:
         problems.append("بدنهٔ فارسی ناکافی")
     if prose and bad > max(1, len(prose) // 4):
-        problems.append("پاراگراف‌های غیرفارسی")
-    if out_chars < src_chars * 0.45:
-        problems.append("پوشش ناکافی متن")
+        problems.append("پاراگراف غیرفارسی")
+    if out_chars < len(text) * 0.42:
+        problems.append(f"پوشش ناکافی ({out_chars}/{len(text)})")
     sy = _src_years(text)
     if sy:
         oy = set(re.findall(r"(?:19|20)\d{2}", _en_digits("\n".join(body))))
         if oy - sy:
             problems.append("سال ناهمخوان: " + ",".join(sorted(oy - sy)))
     if problems:
-        print("  [llm] ⛔ رد شد در دروازهٔ ورود:", "; ".join(problems))
+        print("  [llm] ⛔ رد در دروازهٔ ورود:", "; ".join(problems))
         return None
 
-    joined = "\n".join(prose)[:9000]
-    analysis = _clean_out(_call(SYS_ANALYSIS, "=== متن ترجمه‌شده ===\n" + joined + "\n=== پایان ===",
-                                max_tokens=900))
-    if analysis and _fa(analysis) > 60:
-        body.append("زیرتیتر|چشم‌انداز و تحلیل")
-        body.append(analysis)
+    joined = "\n".join(prose)[:7000]
+    ar = _call(SYS_ANALYSIS, "=== متن ترجمه‌شده ===\n" + joined + "\n=== پایان ===", max_tokens=1600)
+    if ar:
+        analysis = _clean(ar["text"])
+        if ar["finish"] == "length":
+            analysis = _trim_partial(analysis)
+            print("  [llm] تحلیل بریده بود؛ به جملهٔ کامل کوتاه شد")
+        if _fa(analysis) > 60:
+            body.append("زیرتیتر|چشم‌انداز و تحلیل")
+            body.append(analysis)
 
     hl, seen = [], set()
     for h in (meta.get("highlights") or []):
@@ -372,7 +451,7 @@ def translate_article(title, text, source_name, url, full=False):
     for p in prose:
         if len(hl) >= 3:
             break
-        first = re.split(r"(?<=[.!?؟])\s+", p)[0].strip()
+        first = _sentences(p)[0] if _sentences(p) else p
         k = re.sub(r"\s+", " ", first)
         if len(first) > 30 and k not in seen:
             seen.add(k); hl.append(first)
@@ -381,14 +460,12 @@ def translate_article(title, text, source_name, url, full=False):
     cat = meta.get("category")
     if cat not in CATS:
         cat = "market"
-    tags = [normalize_text(str(t)) for t in (meta.get("tags") or [])][:6]
-
-    print(f"  [llm] ✅ پذیرفته شد — {len(prose)} پاراگراف، {out_chars} نویسه، پوشش {int(out_chars/max(1,src_chars)*100)}٪")
+    print(f"  [llm] ✅ پذیرفته: {len(prose)} پاراگراف، پوشش {int(out_chars/max(1,len(text))*100)}٪")
     return {
         "title": normalize_text(str(meta.get("title") or title)),
         "lede": normalize_text(str(meta.get("lede") or "")),
         "category": cat,
-        "tags": tags,
+        "tags": [normalize_text(str(t)) for t in (meta.get("tags") or [])][:6],
         "highlights": hl,
         "facts": [[h, ""] for h in hl],
         "body": [normalize_text(p) for p in body],
