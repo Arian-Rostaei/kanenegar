@@ -1,6 +1,4 @@
-"""استخراج بدنهٔ کامل مقاله: JSON-LD articleBody → پاراگراف‌ها → fallback چگالی متن.
-نظرات/مرتبط/تبلیغ/منو حذف می‌شوند. متن بلند کامل برگردانده می‌شود.
-"""
+"""استخراج بدنهٔ مقاله؛ نظرات/مرتبط/تبلیغ با الگوی سرخط و فیلتر ظرف حذف می‌شوند."""
 import base64
 import json
 import re
@@ -13,18 +11,26 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 SKIP_TAGS = {"script", "style", "nav", "header", "footer", "aside", "form", "svg",
              "noscript", "iframe", "button", "select", "figure", "figcaption", "time"}
 STRICT = {"p", "h1", "h2", "h3", "h4", "li", "blockquote", "pre", "td"}
-BAD_ATTR = ("comment", "disqus", "respond", "related", "share", "social", "newsletter",
-            "subscribe", "advert", "promo", "recommend", "sidebar", "menu", "breadcrumb",
-            "author-bio", "tag-list", "footer", "nav", "outbrain", "taboola", "most-popular",
-            "paywall", "cookie", "modal", "popup")
+BAD_ATTR = ("comment", "disqus", "respond", "reply", "discussion", "conversation",
+            "related", "share", "social", "newsletter", "subscribe", "advert", "promo",
+            "recommend", "sidebar", "menu", "breadcrumb", "author-bio", "author-box",
+            "tag-list", "footer", "nav", "outbrain", "taboola", "most-popular", "trending",
+            "paywall", "cookie", "modal", "popup", "feedback", "post-nav")
 
-CUT_MARKERS = [
-    "leave a reply", "leave a comment", "post a comment", "add a comment", "reader comments",
-    "comments (", "comments:", "subscribe to", "newsletter", "related articles", "related news",
-    "more from", "recommended for you", "you may also like", "advertisement", "share this article",
-    "about the author", "author bio", "tags:", "read more:", "نظرات", "دیدگاه‌ها", "پاسخ دهید",
-    "ارسال دیدگاه", "خبرهای مرتبط", "مطالب مرتبط", "اشتراک‌گذاری", "تبلیغات",
-]
+CUT_LINE = re.compile(
+    r"^\s*(?:\d+\s+)?(?:comments?|discussion|replies|leave a (?:reply|comment)|post a comment"
+    r"|add a comment|reader comments|show comments|view comments|join the conversation"
+    r"|subscribe|newsletter|related (?:articles?|news|posts?)|more from|you may also like"
+    r"|recommended|advertisement|share this|about the author|author bio|tags"
+    r"|نظرات|دیدگاه‌?ها|پاسخ دهید|ارسال دیدگاه|خبرهای مرتبط|مطالب مرتبط|اشتراک‌گذاری|تبلیغات)"
+    r"\s*[:\(]?\s*\d*\s*$", re.I | re.M)
+
+CUT_SUB = ["leave a reply", "leave a comment", "post a comment", "add a comment",
+           "reader comments", "join the conversation", "subscribe to", "related articles",
+           "related news", "more from", "recommended for you", "you may also like",
+           "advertisement", "share this article", "about the author", "author bio",
+           "نظرات", "دیدگاه‌ها", "پاسخ دهید", "ارسال دیدگاه", "خبرهای مرتبط",
+           "مطالب مرتبط", "اشتراک‌گذاری", "تبلیغات"]
 
 
 def fetch(url, timeout=30):
@@ -63,7 +69,7 @@ def resolve_url(url):
     return url
 
 
-def _jsonld_body(page):
+def _jsonld(page):
     for m in re.finditer(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
                          page, re.S | re.I):
         try:
@@ -74,22 +80,20 @@ def _jsonld_body(page):
         while stack:
             cur = stack.pop()
             if isinstance(cur, dict):
-                body = cur.get("articleBody")
-                if isinstance(body, str) and len(body) > 400:
-                    return body
+                b = cur.get("articleBody")
+                if isinstance(b, str) and len(b) > 400:
+                    return b
                 stack.extend(v for v in cur.values() if isinstance(v, (dict, list)))
             elif isinstance(cur, list):
                 stack.extend(v for v in cur if isinstance(v, (dict, list)))
     return ""
 
 
-class _Extractor(HTMLParser):
+class _Ex(HTMLParser):
     def __init__(self, loose=False):
         super().__init__(convert_charrefs=True)
         self.loose = loose
-        self.stack = []
-        self.block = []
-        self.parts = []
+        self.stack, self.block, self.parts = [], [], []
 
     def _bad(self, attrs):
         for k, v in attrs:
@@ -123,25 +127,21 @@ class _Extractor(HTMLParser):
             self.parts.append(data)
 
     def text(self):
-        t = "".join(self.parts)
-        t = re.sub(r"[ \t]+", " ", t)
+        t = re.sub(r"[ \t]+", " ", "".join(self.parts))
         lines = [ln.strip() for ln in t.split("\n")]
-        if self.loose:
-            lines = [ln for ln in lines if len(ln) > 45]
-        else:
-            lines = [ln for ln in lines if len(ln) > 2]
+        lines = [ln for ln in lines if len(ln) > (45 if self.loose else 2)]
         seen, out = set(), []
         for ln in lines:
             if ln not in seen:
-                seen.add(ln)
-                out.append(ln)
+                seen.add(ln); out.append(ln)
         return "\n".join(out)
 
 
-def _cut_comments(txt):
+def _cut(txt):
+    m = CUT_LINE.search(txt)
+    cut = m.start() if m and m.start() > 300 else len(txt)
     low = txt.lower()
-    cut = len(txt)
-    for mk in CUT_MARKERS:
+    for mk in CUT_SUB:
         i = low.find(mk.lower())
         if i > 300:
             cut = min(cut, i)
@@ -153,16 +153,16 @@ def extract_text(url, limit=60000):
         page = fetch(url)
     except Exception:
         return ""
-    body = _jsonld_body(page)
+    body = _jsonld(page)
     if len(body) > 400:
-        return _cut_comments(re.sub(r"\n{3,}", "\n\n", body))[:limit]
+        return _cut(re.sub(r"\n{3,}", "\n\n", body))[:limit]
     for loose in (False, True):
-        p = _Extractor(loose)
+        p = _Ex(loose)
         try:
             p.feed(page)
         except Exception:
             pass
-        txt = _cut_comments(p.text())
+        txt = _cut(p.text())
         if len(txt) > 700:
             return txt[:limit]
     m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:description|description)["\']'
