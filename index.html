@@ -1,10 +1,12 @@
+<!-- فایل: index.html -->
+<!-- محل: ریشهٔ مخزن، جایگزین فایل قبلی -->
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>کانه‌نگار | رصدخانهٔ اخبار زمین‌شناسی، معدن و فلزات</title>
-<meta name="description" content="کانه‌نگار؛ تازه‌ترین اخبار زمین‌شناسی، معادن و فلزات جهان و آسیا، ترجمه‌شده به فارسی با ذکر منبع اصلی — به‌همراه میز زندهٔ نبض بازار.">
+<meta name="description" content="کانه‌نگار؛ تازه‌ترین اخبار زمین‌شناسی، معادن و فلزات جهان و آسیا، ترجمه‌شده به فارسی با ذکر منبع اصلی — به‌همراه نبض بازار و سهام معدنی جهان.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/700.css">
@@ -14,14 +16,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F2B33D'/%3E%3Cstop offset='1' stop-color='%23C96F3B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 18v28L32 60 8 46V18Z' fill='url(%23g)'/%3E%3Cpath d='M32 4 56 18 32 32 8 18Z' fill='%23fff' opacity='.25'/%3E%3Cpath d='M32 32v28L8 46V18Z' fill='%23000' opacity='.18'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0A0C10; --bg2:#0E1117; --surface:#12161F; --surface2:#181E2B; --overlay:#1F2736;
-  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
-  --text:#EDEAE3; --muted:#9AA4B4; --faint:#69738A;
-  --copper:#E08D4F; --copper2:#C96F3B; --amber:#F2B33D; --gold:#F5C84C;
-  --malachite:#3ECF8E; --azurite:#57A6FF; --fluorite:#A78BFA; --teal:#2DD4BF;
-  --cinnabar:#F0605D; --magenta:#F472B6; --silver:#C9D3E0;
-  --ok:#3ECF8E; --warn:#F2B33D; --danger:#F0605D; --info:#57A6FF;
-  --head:106px; --rad:18px; --rad-s:12px;
+  --bg:#0A0C10;--bg2:#0E1117;--surface:#12161F;--surface2:#181E2B;--overlay:#1F2736;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#EDEAE3;--muted:#9AA4B4;--faint:#69738A;
+  --copper:#E08D4F;--copper2:#C96F3B;--amber:#F2B33D;--gold:#F5C84C;
+  --malachite:#3ECF8E;--azurite:#57A6FF;--fluorite:#A78BFA;--teal:#2DD4BF;
+  --cinnabar:#F0605D;--magenta:#F472B6;--silver:#C9D3E0;
+  --ok:#3ECF8E;--warn:#F2B33D;--danger:#F0605D;--info:#57A6FF;
+  --head:106px;--rad:18px;--rad-s:12px;
   --shadow:0 18px 50px -18px rgba(0,0,0,.7);
   --ease:cubic-bezier(.22,.9,.28,1);
 }
@@ -45,34 +47,39 @@ img,svg{display:block;max-width:100%}
 .bg-grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .site-head{position:fixed;top:0;inset-inline:0;z-index:100;background:rgba(10,12,16,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .scroll-progress{position:absolute;top:0;inset-inline-start:0;height:2px;width:0;background:linear-gradient(90deg,var(--amber),var(--copper),var(--magenta));z-index:2;transition:width .1s linear}
-.head-row{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 22px;height:64px}
+.head-row{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 22px;height:64px}
 .brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
 .brand-mark{width:38px;height:38px;filter:drop-shadow(0 4px 14px rgba(224,141,79,.45))}
 .brand-name{font-weight:800;font-size:1.22rem;letter-spacing:-.02em;background:linear-gradient(120deg,#F6D9A8,var(--copper));-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-sub{font-size:.62rem;color:var(--faint);display:block;line-height:1.2;margin-top:-2px}
-.main-nav{display:flex;gap:2px;margin-inline-start:6px}
-.main-nav a{position:relative;padding:8px 12px;border-radius:10px;font-size:.85rem;color:var(--muted);font-weight:500;transition:.25s;white-space:nowrap}
+.main-nav{display:flex;gap:2px;margin-inline-start:4px}
+.main-nav a{position:relative;padding:8px 11px;border-radius:10px;font-size:.84rem;color:var(--muted);font-weight:500;transition:.25s;white-space:nowrap}
 .main-nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
 .main-nav a.active{color:var(--amber)}
-.main-nav a.active::after{content:"";position:absolute;bottom:2px;inset-inline:12px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--copper))}
+.main-nav a.active::after{content:"";position:absolute;bottom:2px;inset-inline:11px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--copper))}
 .main-nav a.nav-market{color:var(--gold);font-weight:700;display:inline-flex;align-items:center;gap:6px;background:rgba(245,200,76,.08);border:1px solid rgba(245,200,76,.26)}
 .main-nav a.nav-market:hover{background:rgba(245,200,76,.16);border-color:rgba(245,200,76,.5);color:#FFE9A8}
-.main-nav a.nav-market::after{display:none}
+.main-nav a.nav-stocks{color:#BBD9FF;font-weight:700;display:inline-flex;align-items:center;gap:6px;background:rgba(87,166,255,.09);border:1px solid rgba(87,166,255,.28)}
+.main-nav a.nav-stocks:hover{background:rgba(87,166,255,.18);border-color:rgba(87,166,255,.55);color:#DCEBFF}
+.main-nav a.nav-market::after,.main-nav a.nav-stocks::after{display:none}
 .nav-dot{width:6px;height:6px;border-radius:50%;background:var(--malachite);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulse 1.9s infinite}
-.head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.nav-dot.blue{background:var(--azurite);box-shadow:0 0 0 0 rgba(87,166,255,.6)}
+.head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:7px}
 .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--muted);transition:.25s;position:relative}
 .icon-btn:hover{color:var(--amber);border-color:rgba(242,179,61,.4);transform:translateY(-1px)}
 .icon-btn svg{width:18px;height:18px}
 .badge-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--copper);color:#1a0f06;font-size:.66rem;font-weight:800;display:grid;place-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:.86rem;transition:.28s var(--ease);border:1px solid transparent;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.85rem;transition:.28s var(--ease);border:1px solid transparent;white-space:nowrap}
 .btn-primary{background:linear-gradient(120deg,var(--amber),var(--copper2));color:#221204;box-shadow:0 8px 24px -10px rgba(224,141,79,.7)}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(224,141,79,.85);filter:brightness(1.06)}
 .btn-ghost{background:var(--surface);border-color:var(--line2);color:var(--text)}
 .btn-ghost:hover{border-color:var(--copper);color:var(--amber);transform:translateY(-2px)}
 .btn-market{background:linear-gradient(120deg,#F5C84C,#E08D4F 55%,#C96F3B);color:#241304;box-shadow:0 8px 26px -10px rgba(245,200,76,.75);position:relative;overflow:hidden}
 .btn-market::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-120%);animation:sheen 4.2s ease-in-out infinite}
+.btn-stocks{background:linear-gradient(120deg,#7FBFFF,#57A6FF 50%,#2E6FD0);color:#04121F;box-shadow:0 8px 26px -10px rgba(87,166,255,.8);position:relative;overflow:hidden}
+.btn-stocks::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.5) 50%,transparent 80%);transform:translateX(-120%);animation:sheen 5.1s ease-in-out .7s infinite}
 @keyframes sheen{0%,62%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
-.btn-market:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 16px 34px -12px rgba(245,200,76,.9)}
+.btn-market:hover,.btn-stocks:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .btn-lg{padding:14px 26px;font-size:.98rem;border-radius:14px}
 .btn svg{width:16px;height:16px}
 .btn-lg svg{width:19px;height:19px}
@@ -92,9 +99,10 @@ img,svg{display:block;max-width:100%}
 .mobile-nav a{padding:12px 14px;border-radius:12px;color:var(--muted);font-weight:600;font-size:.92rem}
 .mobile-nav a:hover,.mobile-nav a.active{background:var(--surface);color:var(--amber)}
 .mobile-nav a.mn-market{background:linear-gradient(120deg,rgba(245,200,76,.18),rgba(201,111,59,.12));border:1px solid rgba(245,200,76,.35);color:#FFE9A8;display:flex;align-items:center;gap:8px;font-weight:800}
+.mobile-nav a.mn-stocks{background:linear-gradient(120deg,rgba(87,166,255,.2),rgba(46,111,208,.12));border:1px solid rgba(87,166,255,.38);color:#DCEBFF;display:flex;align-items:center;gap:8px;font-weight:800;margin-top:6px}
 .mobile-nav.open{display:flex}
 main{padding-top:var(--head)}
-.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
 section{scroll-margin-top:calc(var(--head) + 14px)}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px;flex-wrap:wrap}
 .sec-title{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
@@ -182,25 +190,28 @@ section{scroll-margin-top:calc(var(--head) + 14px)}
 .empty svg{width:54px;height:54px;margin:0 auto 16px;color:var(--faint)}
 .empty h3{font-size:1.1rem;margin-bottom:8px}
 .empty p{color:var(--muted);font-size:.86rem;margin-bottom:18px}
-
-/* ===== دروازهٔ نبض بازار ===== */
-.gateway{padding:10px 0 52px}
+.gateway{padding:10px 0 26px}
 .gw-card{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(245,200,76,.28);
   background:linear-gradient(135deg,rgba(245,200,76,.16),rgba(18,22,31,.95) 42%,rgba(201,111,59,.16) 78%,rgba(87,166,255,.10));
-  display:grid;grid-template-columns:1.08fr .92fr;gap:0;box-shadow:0 26px 70px -30px rgba(0,0,0,.9)}
+  display:grid;grid-template-columns:1.08fr .92fr;box-shadow:0 26px 70px -30px rgba(0,0,0,.9)}
+.gw-card.stocks{border-color:rgba(87,166,255,.3);
+  background:linear-gradient(135deg,rgba(87,166,255,.18),rgba(18,22,31,.95) 42%,rgba(62,207,142,.13) 78%,rgba(167,139,250,.12))}
 .gw-card::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(620px 320px at 88% 6%,rgba(245,200,76,.20),transparent 68%),
              radial-gradient(520px 300px at 6% 96%,rgba(62,207,142,.14),transparent 70%)}
+.gw-card.stocks::before{background:radial-gradient(620px 320px at 88% 6%,rgba(87,166,255,.22),transparent 68%),
+             radial-gradient(520px 300px at 6% 96%,rgba(167,139,250,.15),transparent 70%)}
 .gw-card::after{content:"";position:absolute;top:0;inset-inline:0;height:3px;
   background:linear-gradient(90deg,var(--gold),var(--copper),var(--malachite),var(--azurite),var(--fluorite))}
+.gw-card.stocks::after{background:linear-gradient(90deg,var(--azurite),var(--malachite),var(--acid,#B8E62E),var(--fluorite),var(--magenta))}
 .gw-left{position:relative;z-index:1;padding:34px 34px 30px}
 .gw-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;
-  background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.34);color:var(--malachite);
-  font-size:.7rem;font-weight:800;letter-spacing:.04em}
-.gw-badge i{width:7px;height:7px;border-radius:50%;background:var(--malachite);font-style:normal;
-  box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulse 1.9s infinite}
+  background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.34);color:var(--malachite);font-size:.7rem;font-weight:800;letter-spacing:.04em}
+.gw-badge.blue{background:rgba(87,166,255,.13);border-color:rgba(87,166,255,.36);color:#BBD9FF}
+.gw-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;font-style:normal;box-shadow:0 0 0 0 currentColor;animation:pulse 1.9s infinite}
 .gw-left h2{font-size:clamp(1.5rem,3vw,2.15rem);font-weight:800;letter-spacing:-.025em;line-height:1.42;margin:14px 0 10px;
   background:linear-gradient(115deg,#FFF0C8,var(--gold) 40%,var(--copper));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gw-card.stocks .gw-left h2{background:linear-gradient(115deg,#DCEBFF,var(--azurite) 45%,var(--fluorite));-webkit-background-clip:text;background-clip:text;color:transparent}
 .gw-left p{color:#C3CBD8;font-size:.9rem;max-width:52ch;margin-bottom:20px}
 .gw-feats{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
 .gw-feats li{display:flex;align-items:flex-start;gap:9px;font-size:.79rem;color:var(--muted);line-height:1.75}
@@ -209,14 +220,11 @@ section{scroll-margin-top:calc(var(--head) + 14px)}
 .gw-hint{font-size:.7rem;color:var(--faint);line-height:1.7}
 .gw-right{position:relative;z-index:1;padding:28px 30px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center;
   border-inline-start:1px solid rgba(255,255,255,.07);background:rgba(8,10,14,.34)}
-.gw-tile{background:linear-gradient(165deg,rgba(24,30,43,.9),rgba(12,14,19,.7));border:1px solid var(--line);
-  border-radius:15px;padding:13px 14px;position:relative;overflow:hidden;transition:.3s var(--ease)}
+.gw-tile{background:linear-gradient(165deg,rgba(24,30,43,.9),rgba(12,14,19,.7));border:1px solid var(--line);border-radius:15px;padding:13px 14px;position:relative;overflow:hidden;transition:.3s var(--ease)}
 .gw-tile::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,var(--gc),transparent 88%)}
-.gw-tile:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gc) 50%,transparent);
-  box-shadow:0 18px 36px -20px rgba(0,0,0,.9)}
+.gw-tile:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gc) 50%,transparent);box-shadow:0 18px 36px -20px rgba(0,0,0,.9)}
 .gw-tile-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
-.gw-sym{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-size:.76rem;font-weight:700;
-  background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc);border:1px solid color-mix(in srgb,var(--gc) 36%,transparent)}
+.gw-sym{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-size:.72rem;font-weight:700;background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc);border:1px solid color-mix(in srgb,var(--gc) 36%,transparent)}
 .gw-tile b{font-size:.84rem;font-weight:700;display:block;line-height:1.4}
 .gw-tile small{font-size:.6rem;color:var(--faint);letter-spacing:.03em}
 .gw-spark{height:34px}
@@ -227,10 +235,17 @@ section{scroll-margin-top:calc(var(--head) + 14px)}
 @keyframes pop{to{opacity:1}}
 .gw-tile-foot{margin-top:7px;font-size:.6rem;color:var(--faint);display:flex;align-items:center;gap:5px}
 .gw-tile-foot i{width:5px;height:5px;border-radius:50%;background:var(--malachite);font-style:normal}
-.gw-strip{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;
-  background:rgba(87,166,255,.07);border:1px solid rgba(87,166,255,.2);font-size:.68rem;color:#B9CBE8;line-height:1.7}
+.gw-strip{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(87,166,255,.07);border:1px solid rgba(87,166,255,.2);font-size:.68rem;color:#B9CBE8;line-height:1.7}
 .gw-strip svg{width:14px;height:14px;flex-shrink:0;color:var(--info)}
-
+.mini-heat{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mh{border-radius:11px;padding:10px 9px;min-height:66px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(255,255,255,.09);position:relative;overflow:hidden;transition:.26s var(--ease)}
+.mh:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3)}
+.mh b{font-size:.76rem;font-weight:800;letter-spacing:-.02em}
+.mh span{font-size:.9rem;font-weight:800}
+.mh small{font-size:.56rem;opacity:.85}
+.mh.up{background:linear-gradient(150deg,#2C6B52,#1E4A3A)}
+.mh.dn{background:linear-gradient(150deg,#7A3A3C,#4A2528)}
+.mh.fl{background:linear-gradient(150deg,#2A3038,#1C222A)}
 .about{padding:46px 0}
 .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
 .pipeline{background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);padding:26px}
@@ -265,6 +280,8 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
 .foot-col a:hover,.foot-col button:hover{color:var(--text);transform:translateX(-3px)}
 .foot-col a.foot-market{color:var(--gold);font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .foot-col a.foot-market:hover{color:#FFE9A8}
+.foot-col a.foot-stocks{color:#8FC4FF;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.foot-col a.foot-stocks:hover{color:#DCEBFF}
 .foot-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:.72rem}
 .reader{position:fixed;inset:0;z-index:200;display:none}
 .reader.open{display:block}
@@ -319,14 +336,18 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
 .rel-card .rb{padding:12px}
 .rel-card h4{font-size:.78rem;font-weight:600;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rel-card span{font-size:.64rem;color:var(--faint)}
-.reader-market{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;margin-bottom:24px;
-  background:linear-gradient(120deg,rgba(245,200,76,.14),rgba(201,111,59,.08));border:1px solid rgba(245,200,76,.3);transition:.26s var(--ease)}
-.reader-market:hover{transform:translateY(-2px);border-color:rgba(245,200,76,.55);box-shadow:0 14px 30px -16px rgba(245,200,76,.6)}
-.reader-market svg{width:22px;height:22px;color:var(--gold);flex-shrink:0}
-.reader-market div{flex:1;min-width:0}
-.reader-market b{display:block;font-size:.86rem;font-weight:800;color:#FFE9A8}
-.reader-market span{font-size:.7rem;color:var(--muted)}
-.reader-market .go{font-size:.78rem;font-weight:800;color:var(--gold);flex-shrink:0}
+.reader-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.reader-link{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:14px;transition:.26s var(--ease)}
+.reader-link.gold{background:linear-gradient(120deg,rgba(245,200,76,.14),rgba(201,111,59,.08));border:1px solid rgba(245,200,76,.3)}
+.reader-link.gold:hover{transform:translateY(-2px);border-color:rgba(245,200,76,.55);box-shadow:0 14px 30px -16px rgba(245,200,76,.6)}
+.reader-link.blue{background:linear-gradient(120deg,rgba(87,166,255,.15),rgba(46,111,208,.08));border:1px solid rgba(87,166,255,.32)}
+.reader-link.blue:hover{transform:translateY(-2px);border-color:rgba(87,166,255,.6);box-shadow:0 14px 30px -16px rgba(87,166,255,.6)}
+.reader-link svg{width:21px;height:21px;flex-shrink:0}
+.reader-link.gold svg{color:var(--gold)}.reader-link.blue svg{color:var(--azurite)}
+.reader-link div{flex:1;min-width:0}
+.reader-link b{display:block;font-size:.83rem;font-weight:800}
+.reader-link.gold b{color:#FFE9A8}.reader-link.blue b{color:#DCEBFF}
+.reader-link span{font-size:.68rem;color:var(--muted)}
 .toasts{position:fixed;bottom:22px;inset-inline-start:22px;z-index:300;display:flex;flex-direction:column;gap:10px;max-width:min(360px,calc(100vw - 44px))}
 .toast{display:flex;align-items:center;gap:12px;background:var(--overlay);border:1px solid var(--line2);border-radius:14px;padding:13px 16px;font-size:.82rem;box-shadow:var(--shadow);animation:toastIn .35s var(--ease);border-inline-start:3px solid var(--tc,var(--ok))}
 .toast svg{width:18px;height:18px;color:var(--tc,var(--ok));flex-shrink:0}
@@ -338,12 +359,14 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
 .fab.show{opacity:1;pointer-events:auto;transform:none}
 .fab:hover{transform:translateY(-3px)}
 .fab svg{width:20px;height:20px}
-.market-fab{position:fixed;bottom:82px;inset-inline-end:22px;z-index:91;display:inline-flex;align-items:center;gap:8px;
-  padding:12px 17px;border-radius:15px;background:linear-gradient(120deg,#F5C84C,#C96F3B);color:#241304;
-  font-size:.82rem;font-weight:800;box-shadow:0 14px 32px -12px rgba(245,200,76,.85);transition:.32s var(--ease)}
-.market-fab:hover{transform:translateY(-3px);filter:brightness(1.07)}
-.market-fab svg{width:17px;height:17px}
-.market-fab i{width:7px;height:7px;border-radius:50%;background:#12331F;font-style:normal;box-shadow:0 0 0 0 rgba(18,51,31,.6);animation:pulse 1.9s infinite}
+.quick-dock{position:fixed;bottom:82px;inset-inline-end:22px;z-index:91;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.qd{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:14px;font-size:.81rem;font-weight:800;transition:.3s var(--ease)}
+.qd svg{width:16px;height:16px}
+.qd i{width:7px;height:7px;border-radius:50%;font-style:normal;background:#12331F;animation:pulse 1.9s infinite}
+.qd.gold{background:linear-gradient(120deg,#F5C84C,#C96F3B);color:#241304;box-shadow:0 14px 32px -12px rgba(245,200,76,.85)}
+.qd.blue{background:linear-gradient(120deg,#7FBFFF,#2E6FD0);color:#04121F;box-shadow:0 14px 32px -12px rgba(87,166,255,.85)}
+.qd.blue i{background:#062033}
+.qd:hover{transform:translateY(-3px);filter:brightness(1.08)}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 .mmodal{position:fixed;inset:0;z-index:260;display:none}
@@ -357,15 +380,16 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
 .mmodal-ranges button.on{background:rgba(224,141,79,.16);border-color:var(--copper);color:var(--amber)}
 .mmodal-body{flex:1;overflow-y:auto;padding:20px}
 .legacy-host{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;pointer-events:none;opacity:0}
-@media(max-width:1080px){
+@media(max-width:1180px){
   .grid{grid-template-columns:repeat(2,1fr)}
   .hero-grid{grid-template-columns:1fr}
   .hero-side{flex-direction:row}
   .about-grid{grid-template-columns:1fr}
   .gw-card{grid-template-columns:1fr}
   .gw-right{border-inline-start:none;border-top:1px solid rgba(255,255,255,.07)}
+  .main-nav a{padding:8px 9px;font-size:.8rem}
 }
-@media(max-width:900px){
+@media(max-width:980px){
   .main-nav{display:none}
   .menu-toggle{display:grid}
   .head-actions .btn-primary{display:none}
@@ -389,15 +413,18 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
   .foot-grid{grid-template-columns:1fr}
   .reader-hero{height:200px}
   .reader-nav{flex-direction:column}
+  .reader-links{grid-template-columns:1fr}
   .nl-card{padding:32px 20px}
-  .head-row{padding:10px 16px;gap:10px}
+  .head-row{padding:10px 16px;gap:8px}
   .brand-sub{display:none}
   .facts{grid-template-columns:1fr}
   .gw-feats{grid-template-columns:1fr}
   .gw-right{grid-template-columns:1fr 1fr;padding:18px 16px}
-  .head-actions .btn-market{padding:9px 13px;font-size:.78rem}
-  .head-actions .btn-market span{display:none}
-  .market-fab{bottom:78px;inset-inline-end:16px;padding:11px 14px;font-size:.78rem}
+  .mini-heat{grid-template-columns:repeat(2,1fr)}
+  .head-actions .btn-market,.head-actions .btn-stocks{padding:9px 12px;font-size:.76rem}
+  .head-actions .btn-market span,.head-actions .btn-stocks span{display:none}
+  .quick-dock{bottom:78px;inset-inline-end:16px}
+  .qd{padding:10px 13px;font-size:.76rem}
   .fab{bottom:18px;inset-inline-end:16px}
   .toasts{bottom:18px;inset-inline-start:16px}
 }
@@ -429,17 +456,22 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
     </a>
     <nav class="main-nav" aria-label="ناوبری اصلی">
       <a href="#top" data-nav="top" class="active">خانه</a>
-      <a href="#feed" data-nav="feed">تازه‌ترین مقالات</a>
+      <a href="#feed" data-nav="feed">مقالات</a>
       <a href="market.html" class="nav-market"><span class="nav-dot"></span>نبض بازار</a>
-      <a href="#about" data-nav="about">روش کار ایجنت</a>
+      <a href="stocks.html" class="nav-stocks"><span class="nav-dot blue"></span>سهام معدنی</a>
+      <a href="#about" data-nav="about">روش کار</a>
       <a href="#newsletter" data-nav="newsletter">خبرنامه</a>
     </nav>
     <div class="head-actions">
       <button class="icon-btn" id="searchJump" title="جستجو در مقالات (/)" aria-label="جستجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="icon-btn" id="savedJump" title="مقالات نشان‌شده" aria-label="مقالات نشان‌شده"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span class="badge-count" id="savedCount" hidden>0</span></button>
-      <a class="btn btn-market" href="market.html" title="ورود به میز زندهٔ نبض بازار">
+      <a class="btn btn-market" href="market.html" title="میز زندهٔ قیمت فلزات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>
         نبض بازار<span> زنده</span>
+      </a>
+      <a class="btn btn-stocks" href="stocks.html" title="سهام شرکت‌های معدنی و فلزی جهان">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+        سهام<span> معدنی</span>
       </a>
       <button class="icon-btn menu-toggle" id="menuToggle" aria-label="منو" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -450,6 +482,7 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
   </div>
   <nav class="mobile-nav" id="mobileNav" aria-label="ناوبری موبایل">
     <a href="market.html" class="mn-market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:17px;height:17px"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>نبض بازار زنده</a>
+    <a href="stocks.html" class="mn-stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:17px;height:17px"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>سهام معدنی جهان</a>
     <a href="#top" data-nav="top">خانه</a>
     <a href="#feed" data-nav="feed">تازه‌ترین مقالات</a>
     <a href="#about" data-nav="about">روش کار ایجنت</a>
@@ -524,7 +557,7 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
               ورود به نبض بازار
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg>
             </a>
-            <span class="gw-hint">صفحهٔ مستقل `market.html`<br>بدون نیاز به ورود یا ثبت‌نام</span>
+            <span class="gw-hint">صفحهٔ مستقل market.html<br>بدون نیاز به ورود یا ثبت‌نام</span>
           </div>
         </div>
         <div class="gw-right">
@@ -573,6 +606,80 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
     </div>
   </section>
 
+  <section class="gateway" id="stocks-gateway">
+    <div class="wrap">
+      <div class="gw-card stocks reveal">
+        <div class="gw-left">
+          <span class="gw-badge blue"><i></i>دادهٔ زندهٔ TradingView · ۳۰+ شرکت</span>
+          <h2>سهام غول‌های معدنی و فلزی جهان</h2>
+          <p>از بی‌اچ‌پی و ریو تینتو تا فری‌پورت، نیومانت، آلبمارل، کامکو و لیناس. قیمت لحظه‌ای، نمودار تعاملی پیشرفته و نمای کلی بازار به تفکیک صنعت — همه با دادهٔ واقعی بورس‌های نیویورک، لندن، استرالیا و کانادا.</p>
+          <ul class="gw-feats">
+            <li style="--fc:var(--azurite)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>نمودار پیشرفتهٔ TradingView با ابزارهای تحلیل</li>
+            <li style="--fc:var(--malachite)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>نمای کلی بازار در ۴ تب صنعتی</li>
+            <li style="--fc:var(--fluorite)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>مس، طلا، فولاد، لیتیوم، اورانیوم و کمیاب</li>
+            <li style="--fc:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>قیمت و نمودار واقعی و زندهٔ بازار</li>
+          </ul>
+          <div class="gw-actions">
+            <a class="btn btn-stocks btn-lg" href="stocks.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+              ورود به سهام معدنی
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg>
+            </a>
+            <span class="gw-hint">صفحهٔ مستقل stocks.html<br>NYSE · LSE · ASX · TSX · HKEX · NSE</span>
+          </div>
+        </div>
+        <div class="gw-right">
+          <div class="gw-tile" style="--gc:#E08D4F">
+            <div class="gw-tile-top"><div class="gw-sym lat">FCX</div><div><b>فری‌پورت</b><small class="lat">COPPER · NYSE</small></div></div>
+            <div class="gw-spark"><svg viewBox="0 0 120 34" preserveAspectRatio="none">
+              <defs><linearGradient id="sFcx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E08D4F" stop-opacity=".38"/><stop offset="1" stop-color="#E08D4F" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 24 L15 20 L30 23 L45 14 L60 17 L75 9 L90 12 L105 5 L120 7 L120 34 L0 34 Z" fill="url(#sFcx)"/>
+              <path class="ln" d="M0 24 L15 20 L30 23 L45 14 L60 17 L75 9 L90 12 L105 5 L120 7" fill="none" stroke="#E08D4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              <circle class="hd" cx="120" cy="7" r="2.6" fill="#E08D4F"/></svg></div>
+            <div class="gw-tile-foot"><i></i>مس · طلا · مولیبدن</div>
+          </div>
+          <div class="gw-tile" style="--gc:#F5C84C">
+            <div class="gw-tile-top"><div class="gw-sym lat">NEM</div><div><b>نیومانت</b><small class="lat">GOLD · NYSE</small></div></div>
+            <div class="gw-spark"><svg viewBox="0 0 120 34" preserveAspectRatio="none">
+              <defs><linearGradient id="sNem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5C84C" stop-opacity=".36"/><stop offset="1" stop-color="#F5C84C" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 22 L15 25 L30 18 L45 21 L60 13 L75 15 L90 8 L105 11 L120 6 L120 34 L0 34 Z" fill="url(#sNem)"/>
+              <path class="ln" d="M0 22 L15 25 L30 18 L45 21 L60 13 L75 15 L90 8 L105 11 L120 6" fill="none" stroke="#F5C84C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              <circle class="hd" cx="120" cy="6" r="2.6" fill="#F5C84C"/></svg></div>
+            <div class="gw-tile-foot"><i></i>بزرگ‌ترین طلاکار جهان</div>
+          </div>
+          <div class="gw-tile" style="--gc:#3ECF8E">
+            <div class="gw-tile-top"><div class="gw-sym lat">ALB</div><div><b>آلبمارل</b><small class="lat">LITHIUM · NYSE</small></div></div>
+            <div class="gw-spark"><svg viewBox="0 0 120 34" preserveAspectRatio="none">
+              <defs><linearGradient id="sAlb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ECF8E" stop-opacity=".34"/><stop offset="1" stop-color="#3ECF8E" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 12 L15 17 L30 13 L45 20 L60 15 L75 22 L90 16 L105 21 L120 14 L120 34 L0 34 Z" fill="url(#sAlb)"/>
+              <path class="ln" d="M0 12 L15 17 L30 13 L45 20 L60 15 L75 22 L90 16 L105 21 L120 14" fill="none" stroke="#3ECF8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              <circle class="hd" cx="120" cy="14" r="2.6" fill="#3ECF8E"/></svg></div>
+            <div class="gw-tile-foot"><i></i>لیتیوم · برم</div>
+          </div>
+          <div class="gw-tile" style="--gc:#B8E62E">
+            <div class="gw-tile-top"><div class="gw-sym lat">CCJ</div><div><b>کامکو</b><small class="lat">URANIUM · NYSE</small></div></div>
+            <div class="gw-spark"><svg viewBox="0 0 120 34" preserveAspectRatio="none">
+              <defs><linearGradient id="sCcj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8E62E" stop-opacity=".34"/><stop offset="1" stop-color="#B8E62E" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 27 L15 23 L30 25 L45 17 L60 19 L75 11 L90 14 L105 7 L120 4 L120 34 L0 34 Z" fill="url(#sCcj)"/>
+              <path class="ln" d="M0 27 L15 23 L30 25 L45 17 L60 19 L75 11 L90 14 L105 7 L120 4" fill="none" stroke="#B8E62E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              <circle class="hd" cx="120" cy="4" r="2.6" fill="#B8E62E"/></svg></div>
+            <div class="gw-tile-foot"><i></i>اورانیوم · سوخت هسته‌ای</div>
+          </div>
+          <div class="mini-heat">
+            <div class="mh up"><b class="lat">BHP</b><span class="lat">+۱٫۴٪</span><small>چندفلزی</small></div>
+            <div class="mh dn"><b class="lat">VALE</b><span class="lat">−۰٫۹٪</span><small>سنگ‌آهن</small></div>
+            <div class="mh up"><b class="lat">GLEN</b><span class="lat">+۲٫۱٪</span><small>تجارت کالا</small></div>
+            <div class="mh fl"><b class="lat">NUE</b><span class="lat">۰٫۰٪</span><small>فولاد</small></div>
+          </div>
+          <div class="gw-strip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+            <span>این پیش‌نمایش نمایشی است. داخل صفحهٔ سهام، قیمت و نمودار واقعی و زنده از TradingView بارگذاری می‌شود.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="about" id="about">
     <div class="wrap">
       <div class="sec-head reveal">
@@ -593,7 +700,7 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
           <span class="eyebrow">◆ منابع این نسخه</span>
           <h3 style="font-size:1.05rem;font-weight:800;margin-top:8px">رسانه‌ها و نهادهای رصدشده</h3>
           <div class="src-list" id="srcList"></div>
-          <div class="honesty">⚠️ ترجمه‌ها توسط ایجنت هوش مصنوعی تهیه شده‌اند و ممکن است خطای جزئی داشته باشند. متن حاضر «بازنویسی و ترجمهٔ خبری» است، نه کپی کامل متن اصلی؛ برای استناد رسمی همواره به منبع اصلی لینک‌شده مراجعه کنید.</div>
+          <div class="honesty">⚠️ ترجمه‌ها توسط ایجنت هوش مصنوعی تهیه شده‌اند و ممکن است خطای جزئی داشته باشند. متن حاضر «بازنویسی و ترجمهٔ خبری» است، نه کپی کامل متن اصلی؛ برای استناد رسمی همواره به منبع اصلی لینک‌شده مراجعه کنید. دادهٔ قیمت و سهام نیز صرفاً اطلاع‌رسانی است و توصیهٔ سرمایه‌گذاری نیست.</div>
         </div>
       </div>
     </div>
@@ -624,12 +731,13 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
           <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="url(#bm)"/><path d="M32 4 56 18 32 32 8 18Z" fill="#fff" opacity=".28"/><path d="M32 32v28L8 46V18Z" fill="#000" opacity=".2"/></svg>
           <span class="brand-name">کانه‌نگار</span>
         </a>
-        <p>رصدخانهٔ مستقل اخبار زمین‌شناسی، معادن و فلزات — ترجمهٔ فارسی اخبار معتبر جهان و آسیا با ذکر منبع، به‌همراه میز زندهٔ نبض بازار.</p>
+        <p>رصدخانهٔ مستقل اخبار زمین‌شناسی، معادن و فلزات — ترجمهٔ فارسی اخبار معتبر جهان و آسیا با ذکر منبع، به‌همراه نبض بازار و سهام معدنی.</p>
       </div>
       <div class="foot-col">
         <h4>بخش‌ها</h4>
         <a href="#feed">تازه‌ترین مقالات</a>
         <a href="market.html" class="foot-market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px;height:14px"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>نبض بازار زنده</a>
+        <a href="stocks.html" class="foot-stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px;height:14px"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>سهام معدنی جهان</a>
         <a href="#about">روش کار ایجنت</a>
         <a href="#newsletter">خبرنامه</a>
       </div>
@@ -671,11 +779,16 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
         <div class="facts" id="readerFacts"></div>
         <div class="prose" id="readerProse"></div>
         <div class="tags" id="readerTags"></div>
-        <a class="reader-market" href="market.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>
-          <div><b>قیمت زندهٔ فلز این خبر را ببین</b><span>نمودار روزانه، ماهانه و سالانه در میز نبض بازار</span></div>
-          <span class="go">ورود ←</span>
-        </a>
+        <div class="reader-links">
+          <a class="reader-link gold" href="market.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>
+            <div><b>قیمت زندهٔ فلز این خبر</b><span>نمودار روزانه، ماهانه و سالانه</span></div>
+          </a>
+          <a class="reader-link blue" href="stocks.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+            <div><b>سهام شرکت‌های این صنعت</b><span>۳۰+ شرکت در بورس‌های جهان</span></div>
+          </a>
+        </div>
         <div class="source-card" id="readerSource"></div>
         <div class="agent-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7Z"/><path d="m9 12 2 2 4-4"/></svg><span>این مقاله توسط ایجنت کانه‌نگار از منبع زیر رصد و به فارسی ترجمه شده است. اعداد و نقل‌قول‌ها از گزارش اصلی گرفته شده‌اند؛ برای مطالعهٔ کامل و استناد رسمی، منبع اصلی را باز کنید.</span></div>
         <nav class="reader-nav" id="readerNav" aria-label="مقاله قبلی و بعدی"></nav>
@@ -709,11 +822,14 @@ footer{border-top:1px solid var(--line);background:rgba(10,12,16,.7);padding:40p
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<a class="market-fab" href="market.html" title="نبض بازار زنده">
-  <i></i>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>
-  نبض بازار
-</a>
+<div class="quick-dock">
+  <a class="qd gold" href="market.html" title="نبض بازار زنده">
+    <i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>نبض بازار
+  </a>
+  <a class="qd blue" href="stocks.html" title="سهام معدنی جهان">
+    <i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>سهام معدنی
+  </a>
+</div>
 <button class="fab" id="backTop" aria-label="بازگشت به بالا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
 
 <script src="data/articles.js"></script>
