@@ -35,7 +35,7 @@ jobs:
           AGENT_MAX_NEW: ${{ vars.AGENT_MAX_NEW || '6' }}
         run: python3 agent/pipeline.py
 
-      - name: کامیت آرشیو (فقط افزودنی)
+      - name: کامیت آرشیو
         run: |
           git config user.name  "kanenegar-agent"
           git config user.email "agent@kanenegar.local"
@@ -51,26 +51,35 @@ jobs:
             done
           fi
 
-      - name: آماده‌سازی انتشار
+      - name: آماده‌سازی انتشار (همهٔ صفحه‌ها)
         run: |
           rm -rf _site
           mkdir -p _site
-          cp index.html _site/
-          cp app.js _site/
-          cp -r data _site/
-          for f in robots.txt sitemap.xml 404.html favicon.ico CNAME; do
-            [ -f "$f" ] && cp "$f" _site/ || true
+          shopt -s nullglob
+          for f in *; do
+            case "$f" in
+              _site|agent|node_modules) continue ;;
+            esac
+            cp -r "$f" _site/
           done
           touch _site/.nojekyll
+          echo "──── فایل‌های منتشرشده ────"
+          ls -la _site
 
-      - name: بررسی فایل‌های انتشار
+      - name: بررسی صفحه‌ها
         run: |
           test -f _site/index.html || { echo "::error::index.html نیست"; exit 1; }
           test -f _site/app.js || { echo "::error::app.js نیست"; exit 1; }
           test -f _site/data/articles.js || { echo "::error::data/articles.js نیست"; exit 1; }
-          echo "تعداد فایل‌ها: $(find _site -type f | wc -l)"
+          for p in market.html stocks.html; do
+            if [ -f "_site/$p" ]; then
+              echo "✅ $p منتشر شد"
+            else
+              echo "::warning::$p در مخزن وجود ندارد"
+            fi
+          done
 
-      - name: انتشار روی شاخهٔ gh-pages
+      - name: انتشار روی gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
