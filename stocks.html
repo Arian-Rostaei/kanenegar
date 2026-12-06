@@ -1,0 +1,349 @@
+<!-- فایل: stocks.html -->
+<!-- محل: ریشهٔ مخزن، کنار index.html -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سهام معدن و فلزات جهان | کانه‌نگار</title>
+<meta name="description" content="قیمت زنده و نمودار تعاملی سهام بزرگ‌ترین شرکت‌های معدنی و فلزی جهان در بورس‌های نیویورک، لندن، استرالیا و کانادا.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2357A6FF'/%3E%3Cstop offset='1' stop-color='%23C96F3B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 18v28L32 60 8 46V18Z' fill='url(%23g)'/%3E%3Cpath d='M14 42l10-12 8 6 10-16 8 10' stroke='%23081018' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#07090D;--bg2:#0B0E14;--surface:#11151E;--surface2:#171D29;--overlay:#202836;
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.15);
+  --text:#EDEFF4;--muted:#A0AABC;--faint:#69748A;
+  --copper:#E08D4F;--copper2:#C96F3B;--amber:#F2B33D;--gold:#F5C84C;
+  --azurite:#57A6FF;--malachite:#3ECF8E;--fluorite:#A78BFA;--teal:#2DD4BF;
+  --cinnabar:#F0605D;--magenta:#F472B6;
+  --ok:#3ECF8E;--warn:#F2B33D;--danger:#F0605D;--info:#57A6FF;
+  --rad:18px;--rad-s:12px;
+  --shadow:0 22px 60px -24px rgba(0,0,0,.88);
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(87,166,255,.35);color:#fff}
+*{scrollbar-width:thin;scrollbar-color:var(--copper2) var(--surface)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--azurite),var(--copper2));border-radius:8px;border:2px solid var(--bg2)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--copper),var(--amber))}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+svg{display:block}
+.lat{font-family:'Space Grotesk','Vazirmatn',sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.bg-mesh{position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background:radial-gradient(1000px 640px at 90% -6%,rgba(87,166,255,.20),transparent 62%),
+    radial-gradient(880px 600px at 2% 6%,rgba(201,111,59,.20),transparent 60%),
+    radial-gradient(760px 700px at 52% 106%,rgba(62,207,142,.13),transparent 62%),
+    linear-gradient(180deg,var(--bg),var(--bg2) 46%,var(--bg));
+  animation:mesh 32s ease-in-out infinite alternate}
+@keyframes mesh{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(14deg)}}
+.bg-grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.head{position:fixed;top:0;inset-inline:0;z-index:100;background:rgba(7,9,13,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;gap:14px;padding:12px 22px;height:64px;max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.brand svg{width:34px;height:34px;filter:drop-shadow(0 4px 14px rgba(87,166,255,.5))}
+.brand b{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;background:linear-gradient(115deg,#CFE4FF,var(--azurite) 55%,var(--copper));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{display:block;font-size:.62rem;color:var(--faint);margin-top:-3px}
+.head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.85rem;transition:.28s var(--ease);border:1px solid transparent;white-space:nowrap}
+.btn-ghost{background:var(--surface);border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--copper);color:var(--amber);transform:translateY(-2px)}
+.btn-market{background:linear-gradient(120deg,#F5C84C,#E08D4F 55%,#C96F3B);color:#241304;box-shadow:0 8px 26px -10px rgba(245,200,76,.75)}
+.btn-market:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn svg{width:16px;height:16px}
+main{padding-top:84px;max-width:1400px;margin:0 auto;padding-inline:22px;padding-bottom:60px}
+.hero{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line2);
+  background:linear-gradient(140deg,rgba(87,166,255,.18),rgba(17,21,30,.95) 44%,rgba(201,111,59,.15));
+  padding:36px 32px;margin-bottom:24px}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(560px 280px at 92% 0%,rgba(87,166,255,.18),transparent 70%)}
+.hero-in{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--azurite);margin-bottom:12px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--malachite);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulse 1.9s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,207,142,.55)}70%{box-shadow:0 0 0 9px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+.hero h1{font-size:clamp(1.6rem,3.2vw,2.4rem);font-weight:800;letter-spacing:-.025em;line-height:1.4;margin-bottom:10px;
+  background:linear-gradient(115deg,#DCEBFF,var(--azurite) 45%,var(--copper));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:.92rem;max-width:70ch;line-height:2}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:32px 0 18px;flex-wrap:wrap}
+.sec-title{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:12px}
+.sec-title .bar{width:5px;height:24px;border-radius:3px;background:linear-gradient(180deg,var(--azurite),var(--copper2))}
+.sec-sub{color:var(--faint);font-size:.82rem}
+.chart-card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--rad);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+.chart-controls{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(11,14,20,.6);flex-wrap:wrap}
+.chart-controls label{font-size:.84rem;font-weight:700;color:var(--muted)}
+.chart-controls select{appearance:none;background:var(--bg2);border:1px solid var(--line2);border-radius:11px;padding:10px 16px 10px 38px;font-size:.88rem;font-weight:600;outline:none;cursor:pointer;transition:.25s;min-width:260px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%2369748A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center}
+.chart-controls select:focus{border-color:var(--azurite);box-shadow:0 0 0 3px rgba(87,166,255,.15)}
+.chart-wrap{height:560px;position:relative;background:var(--bg2)}
+.chart-wrap .tradingview-widget-container{height:100%;width:100%}
+.chart-wrap .tradingview-widget-container__widget{height:100%;width:100%}
+.market-card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--rad);overflow:hidden;box-shadow:var(--shadow)}
+.market-wrap{height:640px;position:relative;background:var(--bg2)}
+.market-wrap .tradingview-widget-container{height:100%;width:100%}
+.market-wrap .tradingview-widget-container__widget{height:100%;width:100%}
+.note{display:flex;gap:11px;align-items:flex-start;margin-top:20px;padding:14px 18px;border-radius:14px;
+  background:rgba(87,166,255,.07);border:1px solid rgba(87,166,255,.22);font-size:.78rem;color:#B9CBE8;line-height:1.9}
+.note svg{width:17px;height:17px;flex-shrink:0;margin-top:3px;color:var(--info)}
+footer{border-top:1px solid var(--line);background:rgba(7,9,13,.7);padding:32px 22px;text-align:center;color:var(--faint);font-size:.76rem;margin-top:40px}
+footer a{color:var(--azurite);font-weight:700}
+footer a:hover{color:var(--copper)}
+@media(max-width:768px){
+  .head-row{padding:10px 16px;gap:10px}
+  .brand span{display:none}
+  .head-actions .btn span{display:none}
+  main{padding-inline:16px}
+  .hero{padding:26px 20px}
+  .chart-wrap{height:420px}
+  .market-wrap{height:520px}
+  .chart-controls select{min-width:100%;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="bg-grain"></div>
+
+<header class="head">
+  <div class="head-row">
+    <a class="brand" href="index.html" title="بازگشت به کانه‌نگار">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE4FF"/><stop offset=".55" stop-color="#57A6FF"/><stop offset="1" stop-color="#C96F3B"/></linearGradient></defs>
+        <path d="M32 4 56 18v28L32 60 8 46V18Z" fill="url(#bm)"/>
+        <path d="M32 4 56 18 32 32 8 18Z" fill="#fff" opacity=".26"/>
+        <path d="M14 42l10-12 8 6 10-16 8 10" stroke="#071019" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><b>سهام معدن و فلزات</b><span>کانه‌نگار · بورس‌های جهان</span></div>
+    </a>
+    <div class="head-actions">
+      <a class="btn btn-market" href="market.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>
+        <span>نبض بازار</span>
+      </a>
+      <a class="btn btn-ghost" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+        <span>اخبار</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-in">
+      <span class="eyebrow"><i></i>دادهٔ زندهٔ بازار · TradingView</span>
+      <h1>سهام غول‌های معدنی و فلزی جهان</h1>
+      <p>قیمت لحظه‌ای، نمودار تعاملی و نمای کلی بازارِ شرکت‌های برتر معدن و فلزات در بورس‌های نیویورک، لندن، استرالیا و کانادا. از مس و طلا تا فولاد، آلومینیوم، لیتیوم، عناصر خاکی کمیاب و اورانیوم — همه در یک صفحه با دادهٔ واقعی بازار.</p>
+    </div>
+  </section>
+
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title"><span class="bar"></span>نمودار تعاملی شرکت</h2>
+      <p class="sec-sub">شرکت مورد نظر را انتخاب کنید تا نمودار پیشرفتهٔ آن بارگذاری شود.</p>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-controls">
+      <label for="symbolSelect">انتخاب شرکت:</label>
+      <select id="symbolSelect">
+        <optgroup label="مس و چندفلزی">
+          <option value="NYSE:FCX">Freeport-McMoRan (فری‌پورت · مس)</option>
+          <option value="NYSE:SCCO">Southern Copper (ساوترن کاپر · مس)</option>
+          <option value="NYSE:BHP" selected>BHP Group (بی‌اچ‌پی · چندفلزی)</option>
+          <option value="NYSE:RIO">Rio Tinto (ریو تینتو · چندفلزی)</option>
+          <option value="LSE:GLEN">Glencore (گلنکور · تجارت کالا)</option>
+          <option value="LSE:ANTO">Antofagasta (آنتوفاگاستا · مس)</option>
+          <option value="NYSE:TECK">Teck Resources (تک ریسورسز · مس)</option>
+        </optgroup>
+        <optgroup label="طلا و نقره">
+          <option value="NYSE:NEM">Newmont (نیومانت · طلا)</option>
+          <option value="NYSE:GOLD">Barrick Gold (بریک گلد · طلا)</option>
+          <option value="NYSE:AEM">Agnico Eagle (اگنیکو ایگل · طلا)</option>
+          <option value="NASDAQ:PAAS">Pan American Silver (پن امریکن · نقره)</option>
+          <option value="NYSE:HL">Hecla Mining (هکلا · نقره)</option>
+          <option value="NYSE:WPM">Wheaton Precious (ویتون · استریمینگ)</option>
+        </optgroup>
+        <optgroup label="فولاد و آلومینیوم">
+          <option value="NYSE:VALE">Vale (واله · سنگ‌آهن)</option>
+          <option value="NYSE:NUE">Nucor (نیوکور · فولاد)</option>
+          <option value="NYSE:MT">ArcelorMittal (آرسلورمیتال · فولاد)</option>
+          <option value="NYSE:X">US Steel (یو اس استیل · فولاد)</option>
+          <option value="NYSE:AA">Alcoa (آلکوا · آلومینیوم)</option>
+          <option value="NYSE:ACH">Chalco (چالکو · آلومینیوم)</option>
+        </optgroup>
+        <optgroup label="باتری، اورانیوم و کمیاب">
+          <option value="NYSE:ALB">Albemarle (آلبمارل · لیتیوم)</option>
+          <option value="NYSE:SQM">SQM (اس‌کیو‌ام · لیتیوم)</option>
+          <option value="NYSE:CCJ">Cameco (کامکو · اورانیوم)</option>
+          <option value="NYSE:MP">MP Materials (ام‌پی · خاکی کمیاب)</option>
+          <option value="ASX:PLS">Pilbara Minerals (پیلبارا · لیتیوم)</option>
+          <option value="ASX:LYC">Lynas Rare Earths (لیناس · خاکی کمیاب)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="chart-wrap">
+      <div class="tradingview-widget-container" id="mainChart">
+        <div class="tradingview-widget-container__widget"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title"><span class="bar"></span>نمای کلی بازار به تفکیک صنعت</h2>
+      <p class="sec-sub">تب‌ها را عوض کنید تا شرکت‌های هر صنعت را با قیمت و نمودار کوچک ببینید.</p>
+    </div>
+  </div>
+
+  <div class="market-card">
+    <div class="market-wrap">
+      <div class="tradingview-widget-container" id="marketOverview">
+        <div class="tradingview-widget-container__widget"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+    <span>دادهٔ این صفحه مستقیماً از TradingView دریافت می‌شود و قیمت‌ها و نمودارها واقعی و زندهٔ بازار هستند. این صفحه صرفاً اطلاع‌رسانی است و توصیهٔ سرمایه‌گذاری نیست. برای معامله به کارگزاری معتبر مراجعه کنید.</span>
+  </div>
+</main>
+
+<footer>
+  <span>© کانه‌نگار — دادهٔ بازار از TradingView · <a href="index.html">بازگشت به اخبار</a> · <a href="market.html">نبض بازار فلزات</a></span>
+</footer>
+
+<script>
+"use strict";
+function loadAdvancedChart(symbol){
+  const container=document.getElementById('mainChart');
+  container.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  script.async=true;
+  script.innerHTML=JSON.stringify({
+    autosize:true,
+    symbol:symbol,
+    interval:"D",
+    timezone:"Etc/UTC",
+    theme:"dark",
+    style:"1",
+    locale:"en",
+    enable_publishing:false,
+    backgroundColor:"rgba(11, 14, 20, 1)",
+    gridColor:"rgba(255, 255, 255, 0.06)",
+    hide_top_toolbar:false,
+    hide_legend:false,
+    save_image:false,
+    calendar:false,
+    hide_volume:true,
+    support_host:"https://www.tradingview.com"
+  });
+  container.appendChild(script);
+}
+
+function loadMarketOverview(){
+  const container=document.getElementById('marketOverview');
+  container.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js';
+  script.async=true;
+  script.innerHTML=JSON.stringify({
+    colorTheme:"dark",
+    dateRange:"12M",
+    showChart:true,
+    locale:"en",
+    largeChartUrl:"",
+    isTransparent:true,
+    showSymbolLogo:true,
+    showFloatingTooltip:false,
+    width:"100%",
+    height:"100%",
+    plotLineColorGrowing:"rgba(62, 207, 142, 1)",
+    plotLineColorFalling:"rgba(240, 96, 93, 1)",
+    gridLineColor:"rgba(255, 255, 255, 0.06)",
+    scaleFontColor:"rgba(160, 170, 188, 1)",
+    belowLineFillColorGrowing:"rgba(62, 207, 142, 0.12)",
+    belowLineFillColorFalling:"rgba(240, 96, 93, 0.12)",
+    belowLineFillColorGrowingBottom:"rgba(62, 207, 142, 0)",
+    belowLineFillColorFallingBottom:"rgba(240, 96, 93, 0)",
+    symbolActiveColor:"rgba(87, 166, 255, 0.12)",
+    tabs:[
+      {
+        title:"مس و چندفلزی",
+        symbols:[
+          {s:"NYSE:FCX",d:"Freeport"},
+          {s:"NYSE:SCCO",d:"Southern Copper"},
+          {s:"NYSE:BHP",d:"BHP"},
+          {s:"NYSE:RIO",d:"Rio Tinto"},
+          {s:"LSE:GLEN",d:"Glencore"},
+          {s:"LSE:ANTO",d:"Antofagasta"},
+          {s:"NYSE:TECK",d:"Teck"},
+          {s:"NYSE:VALE",d:"Vale"}
+        ]
+      },
+      {
+        title:"طلا و نقره",
+        symbols:[
+          {s:"NYSE:NEM",d:"Newmont"},
+          {s:"NYSE:GOLD",d:"Barrick"},
+          {s:"NYSE:AEM",d:"Agnico Eagle"},
+          {s:"NASDAQ:PAAS",d:"Pan American"},
+          {s:"NYSE:HL",d:"Hecla"},
+          {s:"NYSE:WPM",d:"Wheaton"},
+          {s:"NYSE:KGC",d:"Kinross"},
+          {s:"NYSE:GFI",d:"Gold Fields"}
+        ]
+      },
+      {
+        title:"فولاد و آلومینیوم",
+        symbols:[
+          {s:"NYSE:NUE",d:"Nucor"},
+          {s:"NYSE:MT",d:"ArcelorMittal"},
+          {s:"NYSE:X",d:"US Steel"},
+          {s:"NYSE:CLF",d:"Cleveland-Cliffs"},
+          {s:"NYSE:AA",d:"Alcoa"},
+          {s:"NYSE:ACH",d:"Chalco"},
+          {s:"NYSE:PKX",d:"POSCO"},
+          {s:"NYSE:TX",d:"Ternium"}
+        ]
+      },
+      {
+        title:"باتری و اورانیوم",
+        symbols:[
+          {s:"NYSE:ALB",d:"Albemarle"},
+          {s:"NYSE:SQM",d:"SQM"},
+          {s:"NYSE:CCJ",d:"Cameco"},
+          {s:"NYSE:MP",d:"MP Materials"},
+          {s:"ASX:PLS",d:"Pilbara"},
+          {s:"ASX:LYC",d:"Lynas"},
+          {s:"LSE:KAP",d:"Kazatomprom"},
+          {s:"NYSE:SBSW",d:"Sibanye"}
+        ]
+      }
+    ]
+  });
+  container.appendChild(script);
+}
+
+document.getElementById('symbolSelect').addEventListener('change',function(e){
+  loadAdvancedChart(e.target.value);
+});
+
+loadAdvancedChart('NYSE:BHP');
+loadMarketOverview();
+</script>
+</body>
+</html>
