@@ -100,7 +100,7 @@
   };
 
   var lang = "fa";
-  try { lang = localStorage.getItem("kanenegar-lang") || "fa"; } catch (e) {}
+  lang = "fa"; try { localStorage.removeItem("kanenegar-lang"); } catch (e) {}
   if (lang !== "fa" && lang !== "en") lang = "fa";
 
   function t(key) {
@@ -208,7 +208,7 @@
 
   function setLang(l) {
     lang = (l === "en") ? "en" : "fa";
-    try { localStorage.setItem("kanenegar-lang", lang); } catch (e) {}
+    
     applyDir();
     translateDOM();
     enhanceCards();
