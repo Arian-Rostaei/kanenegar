@@ -79,6 +79,20 @@ SYS_BODY = "تو مترجم ارشد معدن، فلزات و ژئوپلیتیک
 SYS_CONT = ("تو مترجم ارشد هستی و ادامهٔ ترجمهٔ همان مقاله را می‌نویسی. " + _RULES +
             " با همان لحن و همان معادل‌ها ادامه بده؛ بخش قبلی را تکرار نکن و تیتر/مقدمه ننویس.")
 
+SYS_SUMMARY = (
+    "تو خبرنگار ارشد فارسی در حوزهٔ معدن، فلزات و زمین‌شناسی هستی. از روی متن انگلیسی داده‌شده یک گزارش "
+    "کوتاه فارسی با جمله‌بندی خودت بنویس. ترجمهٔ جمله‌به‌جمله نکن و ساختار متن اصلی را کپی نکن؛ "
+    "گزارش باید کامل و خودبسنده باشد تا خواننده بدون رفتن به منبع اصلی بفهمد چه شده: "
+    "چه اتفاقی افتاده، چه کسی/کدام شرکت یا نهاد، کجا و کی، عددهای کلیدی (قیمت، حجم، درصد، مبلغ)، "
+    "چرا مهم است و زمینهٔ پیشین آن، و قدم بعدی یا پیش‌بینی‌ها. پاراگراف اول کل خبر را در دو جمله بگوید. "
+    "۵ تا ۷ پاراگراف، روی هم حدود ۲۵۰ تا ۳۸۰ کلمه (برای متن خیلی کوتاه کمتر). "
+    "عددها، درصدها، واحدها، نام‌ها و سال‌ها دقیقاً همان متن اصلی؛ چیزی از خودت اضافه نکن. "
+    "حداکثر یک نقل‌قول کوتاه (کمتر از ۲۵ کلمه) در خطی که با «> » شروع شود، به شکل «> متن || گوینده». "
+    "هر پاراگراف یک خط، بین پاراگراف‌ها یک خط خالی. بدون تیتر، بدون مقدمه، بدون JSON. "
+    "همه‌چیز فارسی؛ فقط نام خاص خارج از واژه‌نامه لاتین بماند. کپشن عکس، کامنت و تبلیغ را نیاور. "
+    "واژه‌نامهٔ نمونه: " + _WA
+)
+
 SYS_META = (
     "تو دبیر خبر فارسی هستی. فقط یک JSON کوچک و معتبر بساز با کلیدهای: "
     'title (تیتر فارسی، حداکثر ۱۲ کلمه)، lede (چکیدهٔ فارسی یک‌خطی)، '
@@ -421,15 +435,24 @@ def translate_article(title, text, source_name, url, full=False):
         print("  [llm] متن کافی نیست.")
         return None
 
-    chunks = _split_src(text, 1900)
-    print(f"  [llm] {len(chunks)} بخش برای ترجمه")
-    pieces, tail = [], ""
-    for i, ch in enumerate(chunks):
-        out = _translate_block(ch, title, source_name, i == 0, tail)
-        if out:
-            pieces.append(out)
-            tail = out[-400:]
-    body = _parse_body("\n\n".join(pieces))
+    if full:
+        chunks = _split_src(text, 1900)
+        print(f"  [llm] {len(chunks)} بخش برای ترجمهٔ کامل")
+        pieces, tail = [], ""
+        for i, ch in enumerate(chunks):
+            out = _translate_block(ch, title, source_name, i == 0, tail)
+            if out:
+                pieces.append(out)
+                tail = out[-400:]
+        body = _parse_body("\n\n".join(pieces))
+    else:
+        # حالت پیش‌فرض: خلاصهٔ بازنویسی‌شده (رعایت کپی‌رایت؛ متن کامل فقط در منبع)
+        r = _call(SYS_SUMMARY, "تیتر اصلی: " + title + "\nمنبع: " + source_name +
+                  "\n\nمتن خبر:\n" + text[:12000], max_tokens=2200)
+        body = _parse_body(_clean(r["text"])) if r and r.get("text") else []
+        if r and r.get("finish") == "length" and body:
+            body[-1] = _trim_partial(body[-1])
+        print(f"  [llm] خلاصهٔ بازنویسی‌شده: {len(body)} پاراگراف")
     if not body:
         print("  [llm] بدنه خالی؛ رد شد.")
         return None
@@ -443,12 +466,14 @@ def translate_article(title, text, source_name, url, full=False):
     bad = sum(1 for p in prose if _fa(p) < _la(p))
     out_chars = sum(len(p) for p in prose)
     problems = []
-    if len(prose) < 3 or total_fa < 400:
+    if len(prose) < 3 or total_fa < (400 if full else 250):
         problems.append("بدنهٔ فارسی ناکافی")
     if prose and bad > max(1, len(prose) // 4):
         problems.append("پاراگراف غیرفارسی")
-    if out_chars < len(text) * 0.42:
+    if full and out_chars < len(text) * 0.42:
         problems.append(f"پوشش ناکافی ({out_chars}/{len(text)})")
+    if not full and len(text) > 3000 and out_chars > len(text) * 0.65:
+        problems.append("خلاصه بیش از حد بلند (شبیه ترجمهٔ کامل)")
     sy = _src_years(text)
     if sy:
         oy = set(re.findall(r"(?:19|20)\d{2}", _en_digits("\n".join(body))))

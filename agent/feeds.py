@@ -21,6 +21,18 @@ FEEDS = [
     {"name": "MarketWatch", "type": "rss", "kind": "analysis",
      "url": "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"},
 
+    # --- زمین‌شناسی و علوم زمین ---
+    {"name": "Phys.org", "type": "rss", "kind": "geo", "cap": 1,
+     "url": "https://phys.org/rss-feed/earth-news/earth-sciences/"},
+    {"name": "ScienceDaily", "type": "rss", "kind": "geo", "cap": 1,
+     "url": "https://www.sciencedaily.com/rss/earth_climate/geology.xml"},
+    {"name": "British Geological Survey", "type": "rss", "kind": "geo", "cap": 1, "url": "https://www.bgs.ac.uk/feed/"},
+    {"name": "The Conversation", "type": "rss", "kind": "geo", "cap": 1,
+     "url": "https://theconversation.com/global/topics/geology-1201/articles.atom"},
+    {"name": "Google News", "type": "gnews", "kind": "geo",
+     "url": GN + "(geologists+OR+geological+OR+%22mineral+deposit%22+OR+%22ore+deposit%22+OR+USGS)"
+                 "+(discovery+OR+study+OR+survey+OR+deposit)+when:4d"},
+
     # --- رسانه‌های تخصصی معدن ---
     {"name": "MINING.COM", "type": "rss", "kind": "news", "cap": 2, "url": "https://www.mining.com/feed/"},
     {"name": "Mining Technology", "type": "rss", "kind": "news", "url": "https://www.mining-technology.com/feed/"},
@@ -75,6 +87,12 @@ SKIP_DOMAINS = ("wsj.com", "ft.com", "bloomberg.com", "barrons.com", "economist.
 # خبرهای تحلیلی باید یکی از این کلیدواژه‌ها را داشته باشند
 ANALYSIS_WORDS = ["forecast", "outlook", "target", "expects", "sees", "predict", "projection",
                   "upgrade", "downgrade", "raises", "cuts", "deficit", "surplus", "2027", "2028"]
+
+GEO_WORDS = ["geology", "geological", "geologist", "geologists", "geoscience", "mineral", "minerals",
+             "deposit", "deposits", "ore", "crust", "mantle", "magma", "volcano", "volcanic", "earthquake",
+             "earthquakes", "seismic", "tectonic", "fault", "rock", "rocks", "sediment", "sediments", "basin",
+             "lithium", "rare earth", "rare earths", "natural hydrogen", "groundwater", "usgs", "critical minerals",
+             "metal", "metals", "copper", "gold", "fossil", "plate", "eruption", "landslide"]
 
 KEYWORDS = [
     "copper", "gold", "silver", "lithium", "iron ore", "nickel", "cobalt", "zinc",

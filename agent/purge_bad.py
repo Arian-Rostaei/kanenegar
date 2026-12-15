@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """یک‌بار-مصرف و بی‌خطر برای اجرای دوباره: خبرهایی که لینک منبعشان به گوگل/آیکون اشاره می‌کند حذف می‌شوند.
 اسم رسانه‌ها هم یکدست می‌شود (مثلاً Mining.com → MINING.COM)."""
+import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import pipeline
 import extract
 import llm
+import textclean
 
 
 def _paras(a):
@@ -64,7 +66,7 @@ def fix_text(a):
 
 
 arts = pipeline.load_archive()
-keep, bad, fixed = [], 0, 0
+keep, bad, fixed, cleaned = [], 0, 0, 0
 for a in arts:
     url = (a.get("src") or {}).get("url", "")
     if not url or extract.is_google(url):
@@ -75,7 +77,21 @@ for a in arts:
     a.setdefault("src", {})["name"] = name
     if fix_text(a):
         fixed += 1
+    before = json.dumps([a.get("title"), a.get("lede"), a.get("body")], ensure_ascii=False)
+    a["title"] = textclean.money_digits(a.get("title", ""))
+    a["lede"] = textclean.money_digits(a.get("lede", ""))
+    body = textclean.clean_blocks(a.get("body") or [], a["title"])
+    if a.get("mode") != "summary":
+        # کپی‌رایت: ترجمهٔ کامل قدیمی به چند پاراگراف + تحلیل خودمان کوتاه می‌شود (نسخهٔ کامل در تاریخچهٔ گیت هست)
+        body = textclean.summary_trim(body)
+        a["mode"] = "summary"
+    a["body"] = body
+    if sum(1 for b in body if b.get("t") == "p") < 2:
+        bad += 1  # بعد از پاک‌سازی متن فارسی قابل‌انتشاری نماند
+        continue
+    if json.dumps([a.get("title"), a.get("lede"), a.get("body")], ensure_ascii=False) != before:
+        cleaned += 1
     keep.append(a)
-if bad or fixed or keep != arts:
+if bad or fixed or cleaned or keep != arts:
     pipeline.save(keep)
-print(f"[purge] حذف شد: {bad} | تیتر/چکیدهٔ اصلاح‌شده: {fixed} | باقی ماند: {len(keep)}")
+print(f"[purge] حذف شد: {bad} | تیتر/چکیدهٔ اصلاح‌شده: {fixed} | متن تمیز/کوتاه‌شده: {cleaned} | باقی ماند: {len(keep)}")

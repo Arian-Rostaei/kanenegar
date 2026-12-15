@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import feeds
 import llm
 import extract
+import textclean
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -26,6 +27,9 @@ MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "8"))
 MAX_PER_SOURCE = int(os.environ.get("AGENT_MAX_PER_SOURCE", "2"))
 MAX_PER_SOURCE_DAY = int(os.environ.get("AGENT_MAX_PER_SOURCE_DAY", "4"))
 MAX_ANALYSIS = int(os.environ.get("AGENT_MAX_ANALYSIS", "3"))
+MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "2"))
+# پیش‌فرض: خلاصهٔ بازنویسی‌شده (کپی‌رایت). فقط با AGENT_FULL_TRANSLATION=1 ترجمهٔ کامل.
+FULL = os.environ.get("AGENT_FULL_TRANSLATION", "0") == "1"
 MAX_TOTAL = int(os.environ.get("AGENT_MAX_TOTAL", "400"))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
@@ -92,10 +96,14 @@ def _has(blob, words):
 
 def relevant(it):
     blob = (it["title"] + " " + it["summary"]).lower()
+    if it.get("kind") == "geo":
+        return _has(blob, feeds.GEO_WORDS)
     if not _has(blob, feeds.KEYWORDS):
         return False
     if it.get("kind") == "analysis":
         return _has(blob, feeds.ANALYSIS_WORDS)
+    if it.get("kind") == "geo":
+        return _has(blob, feeds.GEO_WORDS)
     return True
 
 
@@ -162,12 +170,13 @@ def build(item, fa, real_url):
         "id": base + "-" + hashlib.md5(real_url.encode()).hexdigest()[:6],
         "cat": fa.get("category", "market"),
         "date": dt.date.today().isoformat(),
-        "title": fa.get("title") or item["title"],
-        "lede": fa.get("lede") or item["summary"][:220],
+        "title": textclean.money_digits(fa.get("title") or item["title"]),
+        "lede": textclean.money_digits(fa.get("lede") or item["summary"][:220]),
         "tags": fa.get("tags") or [],
         "highlights": fa.get("highlights") or [],
         "facts": fa.get("facts") or [],
-        "body": to_body(fa.get("body") or []),
+        "body": textclean.clean_blocks(to_body(fa.get("body") or []), fa.get("title") or ""),
+        "mode": "full" if FULL else "summary",
         "source": item["source"],
         "kind": item.get("kind", "news"),
         "src": {"name": item["source"], "url": real_url, "orig": item["title"]},
@@ -269,7 +278,7 @@ def pick_round_robin(cands, used_today):
     by_src = {}
     for it in cands:
         by_src.setdefault(it["source"], []).append(it)
-    order = sorted(by_src, key=lambda k: (0 if by_src[k][0]["kind"] == "analysis" else 1, k == "MINING.COM"))
+    order = sorted(by_src, key=lambda k: ({"analysis": 0, "geo": 1}.get(by_src[k][0]["kind"], 2), k == "MINING.COM"))
     out, per = [], {}
     while True:
         moved = False
@@ -314,12 +323,14 @@ def main():
 
     picked = pick_round_robin(cands, used_today)
     # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
-    picked.sort(key=lambda x: 0 if x["kind"] == "analysis" else (1 if x["source"] == "MINING.COM" else 2))
-    added, per, n_analysis = [], {}, 0
+    picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], 2 if x["source"] == "MINING.COM" else 3))
+    added, per, n_analysis, n_geo = [], {}, 0, 0
     for it in picked:
         if len(added) >= MAX_NEW:
             break
         if it["kind"] == "analysis" and n_analysis >= MAX_ANALYSIS:
+            continue
+        if it["kind"] == "geo" and n_geo >= MAX_GEO:
             continue
         real = extract.resolve_url(it["link"])
         if not real:
@@ -347,7 +358,7 @@ def main():
             continue
         log(f"ترجمهٔ کامل ({len(text)} نویسه) — {src} [{it['kind']}]: {it['title'][:55]}")
         try:
-            fa = llm.translate_article(it["title"], text, src, real, full=True)
+            fa = llm.translate_article(it["title"], text, src, real, full=FULL)
         except Exception as e:
             log("خطا:", str(e)[:140]); fa = None
         if not fa:
@@ -355,12 +366,16 @@ def main():
         art = build(it, fa, real)
         if it["kind"] == "analysis" and art["cat"] in ("market", "industry", "precious", "copper"):
             art["cat"] = "analysis"
+        if it["kind"] == "geo" and art["cat"] in ("market", "industry", "politics"):
+            art["cat"] = "geo"
         if art["id"] in seen_ids or art["src"]["url"] in seen_urls:
             continue
         seen_ids.add(art["id"]); seen_urls.add(art["src"]["url"])
         per[src] = per.get(src, 0) + 1
         if it["kind"] == "analysis":
             n_analysis += 1
+        if it["kind"] == "geo":
+            n_geo += 1
         added.append(art)
 
     if not added:
