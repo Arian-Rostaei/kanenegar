@@ -1,33 +1,89 @@
-# منابع خبری: جهانی + آسیایی/آسیای شرقی. نوع gnews یعنی موتور گوگل که
-# نام رسانهٔ واقعی از انتهای تیتر استخراج می‌شود.
+# منابع خبری کانه‌نگار.
+# kind: news = خبر عادی | analysis = تحلیل و پیش‌بینی بانک‌ها و نهادها
+# type: rss = فید مستقیم رسانه | gnews = جست‌وجوی گوگل‌نیوز (نام رسانهٔ واقعی از انتهای تیتر خوانده می‌شود)
+# cap: سقف خبر از این منبع در هر اجرا (پیش‌فرض MAX_PER_SOURCE)
+
+GN = "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q="
+
 FEEDS = [
-    {"name": "MINING.COM", "type": "rss", "url": "https://www.mining.com/feed/"},
-    {"name": "Google News", "type": "gnews", "url": "https://news.google.com/rss/search?q=mining+OR+mine+OR+%22iron+ore%22+OR+%22open-pit%22&hl=en-US&gl=US&ceid=US:en"},
-    {"name": "Google News", "type": "gnews", "url": "https://news.google.com/rss/search?q=copper+OR+nickel+OR+lithium+OR+cobalt+OR+%22rare+earth%22&hl=en-US&gl=US&ceid=US:en"},
-    {"name": "Google News", "type": "gnews", "url": "https://news.google.com/rss/search?q=gold+price+OR+silver+price+OR+%22precious+metals%22&hl=en-US&gl=US&ceid=US:en"},
+    # --- تحلیل بانک‌ها و نهادها (اولویت اول) ---
+    {"name": "Google News", "type": "gnews", "kind": "analysis",
+     "url": GN + "(%22J.P.+Morgan%22+OR+JPMorgan+OR+%22Goldman+Sachs%22+OR+Citi+OR+%22Morgan+Stanley%22"
+                 "+OR+%22Bank+of+America%22+OR+UBS+OR+Macquarie+OR+%22Deutsche+Bank%22+OR+HSBC)"
+                 "+(gold+OR+silver+OR+copper+OR+aluminium+OR+nickel+OR+lithium+OR+%22iron+ore%22+OR+metals)"
+                 "+(forecast+OR+outlook+OR+target)+when:3d"},
+    {"name": "Google News", "type": "gnews", "kind": "analysis",
+     "url": GN + "(%22World+Bank%22+OR+%22World+Gold+Council%22+OR+Fitch+OR+BMI+OR+%22Wood+Mackenzie%22"
+                 "+OR+%22CRU%22+OR+Fastmarkets+OR+%22Benchmark+Mineral%22+OR+IEA+OR+%22S%26P+Global%22)"
+                 "+(gold+OR+copper+OR+lithium+OR+metals+OR+%22critical+minerals%22)+when:5d"},
+    {"name": "World Gold Council", "type": "rss", "kind": "analysis", "url": "https://www.gold.org/rss.xml"},
+    {"name": "Investing.com", "type": "rss", "kind": "analysis", "url": "https://www.investing.com/rss/news_11.rss"},
+    {"name": "MarketWatch", "type": "rss", "kind": "analysis",
+     "url": "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"},
+
+    # --- رسانه‌های تخصصی معدن ---
+    {"name": "MINING.COM", "type": "rss", "kind": "news", "cap": 2, "url": "https://www.mining.com/feed/"},
+    {"name": "Mining Technology", "type": "rss", "kind": "news", "url": "https://www.mining-technology.com/feed/"},
+    {"name": "The Northern Miner", "type": "rss", "kind": "news", "url": "https://www.northernminer.com/feed/"},
+    {"name": "Resource World", "type": "rss", "kind": "news", "url": "https://www.resourceworld.com/feed/"},
+
+    # --- جست‌وجوی موضوعی ---
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": GN + "mining+OR+mine+OR+%22iron+ore%22+OR+%22open-pit%22+when:2d"},
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": GN + "copper+OR+nickel+OR+lithium+OR+cobalt+OR+%22rare+earth%22+when:2d"},
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": GN + "%22gold+price%22+OR+%22silver+price%22+OR+%22precious+metals%22+when:2d"},
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": GN + "(%22critical+minerals%22+OR+%22rare+earths%22)+(defense+OR+military+OR+export+controls)+when:3d"},
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": GN + "(lithium+OR+graphite+OR+cobalt)+(battery+OR+EV)+supply+when:3d"},
+
     # --- آسیا و آسیای شرقی ---
-    {"name": "Google News", "type": "gnews", "url": "https://news.google.com/rss/search?q=(mining+OR+metals+OR+copper+OR+gold)+when:2d&hl=en-SG&gl=SG&ceid=SG:en"},
-    {"name": "Google News", "type": "gnews", "url": "https://news.google.com/rss/search?q=(mining+OR+%22rare+earth%22+OR+lithium)+when:2d&hl=en-AU&gl=AU&ceid=AU:en"},
-    {"name": "Nikkei Asia", "type": "rss", "url": "https://asia.nikkei.com/rss/feed/nar"},
-    {"name": "SCMP", "type": "rss", "url": "https://www.scmp.com/rss/2/feed"},
-    {"name": "Yonhap", "type": "rss", "url": "https://en.yna.co.kr/RSS/news.xml"},
-    {"name": "China Daily", "type": "rss", "url": "http://www.chinadaily.com.cn/rss/business_rss.xml"},
-    {"name": "Asia Times", "type": "rss", "url": "https://asiatimes.com/feed/"},
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": "https://news.google.com/rss/search?q=(mining+OR+metals+OR+copper+OR+gold)+when:2d&hl=en-SG&gl=SG&ceid=SG:en"},
+    {"name": "Google News", "type": "gnews", "kind": "news",
+     "url": "https://news.google.com/rss/search?q=(mining+OR+%22rare+earth%22+OR+lithium)+when:2d&hl=en-AU&gl=AU&ceid=AU:en"},
+    {"name": "Nikkei Asia", "type": "rss", "kind": "news", "url": "https://asia.nikkei.com/rss/feed/nar"},
+    {"name": "SCMP", "type": "rss", "kind": "news", "url": "https://www.scmp.com/rss/2/feed"},
+    {"name": "Yonhap", "type": "rss", "kind": "news", "url": "https://en.yna.co.kr/RSS/news.xml"},
+    {"name": "China Daily", "type": "rss", "kind": "news", "url": "http://www.chinadaily.com.cn/rss/business_rss.xml"},
+    {"name": "Asia Times", "type": "rss", "kind": "news", "url": "https://asiatimes.com/feed/"},
+
     # --- جهانی ---
-    {"name": "BBC Business", "type": "rss", "url": "https://feeds.bbci.co.uk/news/business/rss.xml"},
-    {"name": "The Guardian", "type": "rss", "url": "https://www.theguardian.com/uk/business/rss"},
-    {"name": "Al Jazeera", "type": "rss", "url": "https://www.aljazeera.com/xml/rss/all.xml"},
-    {"name": "CNBC", "type": "rss", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"},
+    {"name": "BBC Business", "type": "rss", "kind": "news", "url": "https://feeds.bbci.co.uk/news/business/rss.xml"},
+    {"name": "The Guardian", "type": "rss", "kind": "news", "url": "https://www.theguardian.com/uk/business/rss"},
+    {"name": "Al Jazeera", "type": "rss", "kind": "news", "url": "https://www.aljazeera.com/xml/rss/all.xml"},
+    {"name": "CNBC", "type": "rss", "kind": "news",
+     "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"},
 ]
+
+# اسم یکدست برای رسانه‌هایی که با چند املا می‌آیند
+SOURCE_ALIASES = {
+    "mining.com": "MINING.COM", "mining com": "MINING.COM", "www.mining.com": "MINING.COM",
+    "reuters.com": "Reuters", "jp morgan": "J.P. Morgan", "jpmorgan": "J.P. Morgan",
+    "investing.com": "Investing.com", "yahoo finance uk": "Yahoo Finance",
+    "scmp": "SCMP", "south china morning post": "SCMP",
+}
+
+# اسم‌هایی که عنوان صفحه‌اند نه نام رسانه؛ در این حالت نام از دامنه ساخته می‌شود
+GENERIC_SOURCE = ("breaking news", "latest news", "home", "news", "homepage", "google news")
+
+# دامنه‌هایی که پشت دیوار پرداخت‌اند یا متن نمی‌دهند
+SKIP_DOMAINS = ("wsj.com", "ft.com", "bloomberg.com", "barrons.com", "economist.com", "seekingalpha.com")
+
+# خبرهای تحلیلی باید یکی از این کلیدواژه‌ها را داشته باشند
+ANALYSIS_WORDS = ["forecast", "outlook", "target", "expects", "sees", "predict", "projection",
+                  "upgrade", "downgrade", "raises", "cuts", "deficit", "surplus", "2027", "2028"]
 
 KEYWORDS = [
     "copper", "gold", "silver", "lithium", "iron ore", "nickel", "cobalt", "zinc",
     "aluminum", "aluminium", "uranium", "rare earth", "rare-earth", "critical mineral",
-    "battery metal", "graphite", "manganese", "tungsten", "tin", "palladium", "platinum",
-    "mine", "mining", "miner", "deposit", "ore", "exploration", "drill", "geolog",
+    "battery metal", "graphite", "manganese", "tungsten", "palladium", "platinum",
+    "mine", "mining", "miner", "deposit", "exploration", "drill", "geolog",
     "concentrate", "smelter", "refinery", "tailings", "open-pit", "underground",
     "LME", "BHP", "Rio Tinto", "Glencore", "Freeport", "Codelco", "Vale",
     "First Quantum", "Teck", "Newmont", "Barrick", "Albemarle", "SQM",
     "Grasberg", "Kamoa", "Simandou", "Escondida", "Cobre Panama", "Thacker Pass",
-    "China", "Chinese", "Japan", "Japanese", "Korea", "Indonesia", "India",
+    "metals", "bullion", "steel",
 ]

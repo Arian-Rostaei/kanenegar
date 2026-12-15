@@ -9,6 +9,7 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+from urllib.parse import urlparse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -21,8 +22,10 @@ DATA = ROOT / "data"
 ART_JSON = DATA / "articles.json"
 ART_JS = DATA / "articles.js"
 
-MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "6"))
+MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "8"))
 MAX_PER_SOURCE = int(os.environ.get("AGENT_MAX_PER_SOURCE", "2"))
+MAX_PER_SOURCE_DAY = int(os.environ.get("AGENT_MAX_PER_SOURCE_DAY", "4"))
+MAX_ANALYSIS = int(os.environ.get("AGENT_MAX_ANALYSIS", "3"))
 MAX_TOTAL = int(os.environ.get("AGENT_MAX_TOTAL", "400"))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
@@ -75,13 +78,58 @@ def fetch_feed(feed):
             if 2 <= len(tail) <= 40:
                 source, title = tail.strip(), head.strip()
         items.append({"title": title, "link": link.strip(),
-                      "summary": desc.strip()[:900], "source": source})
+                      "summary": desc.strip()[:900], "source": source,
+                      "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE)})
     return items
+
+
+def _has(blob, words):
+    for k in words:
+        if re.search(r"(?<![a-z])" + re.escape(k.lower()) + r"(?![a-z])", blob):
+            return True
+    return False
 
 
 def relevant(it):
     blob = (it["title"] + " " + it["summary"]).lower()
-    return any(k.lower() in blob for k in feeds.KEYWORDS)
+    if not _has(blob, feeds.KEYWORDS):
+        return False
+    if it.get("kind") == "analysis":
+        return _has(blob, feeds.ANALYSIS_WORDS)
+    return True
+
+
+STOP = {"the", "a", "an", "of", "in", "to", "for", "and", "on", "at", "as", "by", "with", "is", "after", "from"}
+
+
+def words(t):
+    return {w for w in norm(t).split() if len(w) > 2 and w not in STOP}
+
+
+def same_story(title, others):
+    """اگر تیتر با تیتر خبری که همین اجرا اضافه شده بیش از نیمه هم‌پوشانی داشت، تکراری است."""
+    w = words(title)
+    for o in others:
+        ow = words(o)
+        if w and ow and len(w & ow) / min(len(w), len(ow)) >= 0.5:
+            return True
+    return False
+
+
+def clean_source(name, url):
+    n = re.sub(r"\s+", " ", (name or "")).strip()
+    low = n.lower()
+    if low in feeds.SOURCE_ALIASES:
+        return feeds.SOURCE_ALIASES[low]
+    if not n or any(low.startswith(g) for g in feeds.GENERIC_SOURCE) or len(n) > 40:
+        host = urlparse(url or "").netloc.lower().replace("www.", "")
+        return feeds.SOURCE_ALIASES.get(host, host or "نامشخص")
+    return n
+
+
+def skip_domain(url):
+    host = urlparse(url or "").netloc.lower()
+    return any(host == d or host.endswith("." + d) for d in feeds.SKIP_DOMAINS)
 
 
 def norm(t):
@@ -121,6 +169,7 @@ def build(item, fa, real_url):
         "facts": fa.get("facts") or [],
         "body": to_body(fa.get("body") or []),
         "source": item["source"],
+        "kind": item.get("kind", "news"),
         "src": {"name": item["source"], "url": real_url, "orig": item["title"]},
     }
 
@@ -215,52 +264,103 @@ def save(articles):
     log(f"آرشیو: {len(articles)} مقاله")
 
 
+def pick_round_robin(cands, used_today):
+    """از هر منبع به نوبت برمی‌دارد تا یک رسانه همهٔ سهم را نگیرد. تحلیل‌ها جلوتر می‌آیند."""
+    by_src = {}
+    for it in cands:
+        by_src.setdefault(it["source"], []).append(it)
+    order = sorted(by_src, key=lambda k: (0 if by_src[k][0]["kind"] == "analysis" else 1, k == "MINING.COM"))
+    out, per = [], {}
+    while True:
+        moved = False
+        for src in order:
+            q = by_src[src]
+            if not q:
+                continue
+            cap = q[0].get("cap", MAX_PER_SOURCE)
+            if per.get(src, 0) >= cap * 2 or used_today.get(src, 0) + per.get(src, 0) >= MAX_PER_SOURCE_DAY * 2:
+                q.clear()
+                continue
+            out.append(q.pop(0))
+            per[src] = per.get(src, 0) + 1
+            moved = True
+        if not moved:
+            return out
+
+
 def main():
     archive = load_archive()
+    today = dt.date.today().isoformat()
     seen_urls = {a.get("src", {}).get("url") for a in archive}
     seen_ids = {a.get("id") for a in archive}
     seen_titles = {norm(a.get("src", {}).get("orig", "")) for a in archive}
+    used_today = {}
+    for a in archive:
+        if a.get("date") == today:
+            used_today[a.get("source")] = used_today.get(a.get("source"), 0) + 1
 
-    cands = []
+    cands, seen_now = [], set()
     for feed in feeds.FEEDS:
         got = fetch_feed(feed)
-        log(f"{feed['name']}: {len(got)} خبر")
+        log(f"{feed['name']} ({feed.get('kind', 'news')}): {len(got)} خبر")
         for it in got:
-            if it["link"] in seen_urls or norm(it["title"]) in seen_titles:
+            key = norm(it["title"])
+            if it["link"] in seen_urls or key in seen_titles or key in seen_now:
                 continue
             if relevant(it):
+                seen_now.add(key)
                 cands.append(it)
     log(f"نامزد تازه: {len(cands)}")
 
-    picked, per = [], {}
-    for it in cands:
-        if len(picked) >= MAX_NEW * 3:
-            break
-        if per.get(it["source"], 0) >= MAX_PER_SOURCE * 2:
-            continue
-        per[it["source"]] = per.get(it["source"], 0) + 1
-        picked.append(it)
-
-    added = []
+    picked = pick_round_robin(cands, used_today)
+    # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
+    picked.sort(key=lambda x: 0 if x["kind"] == "analysis" else (1 if x["source"] == "MINING.COM" else 2))
+    added, per, n_analysis = [], {}, 0
     for it in picked:
         if len(added) >= MAX_NEW:
             break
+        if it["kind"] == "analysis" and n_analysis >= MAX_ANALYSIS:
+            continue
         real = extract.resolve_url(it["link"])
+        if not real:
+            log(f"لینک واقعی پیدا نشد → رد: {it['title'][:55]}")
+            continue
+        if same_story(it["title"], [a["src"]["orig"] for a in added]):
+            log(f"همان خبر از رسانهٔ دیگر → رد: {it['title'][:55]}")
+            continue
+        if re.search(r"/(videos?|live|podcasts?|gallery)/", real):
+            log(f"ویدیو/زنده → رد: {real[:60]}")
+            continue
+        if skip_domain(real):
+            log(f"پشت دیوار پرداخت → رد: {real[:60]}")
+            continue
+        src = clean_source(it["source"], real)
+        it["source"] = src
+        cap = it.get("cap", MAX_PER_SOURCE) if src != "MINING.COM" else 2
+        if per.get(src, 0) >= cap or used_today.get(src, 0) + per.get(src, 0) >= MAX_PER_SOURCE_DAY:
+            continue
+        if real in seen_urls:
+            continue
         text = extract.extract_text(real)
         if len(text) < 600:
             log(f"متن ناکافی ({len(text)}) → رد: {it['title'][:55]}")
             continue
-        log(f"ترجمهٔ کامل ({len(text)} نویسه) — {it['source']}: {it['title'][:55]}")
+        log(f"ترجمهٔ کامل ({len(text)} نویسه) — {src} [{it['kind']}]: {it['title'][:55]}")
         try:
-            fa = llm.translate_article(it["title"], text, it["source"], real, full=True)
+            fa = llm.translate_article(it["title"], text, src, real, full=True)
         except Exception as e:
             log("خطا:", str(e)[:140]); fa = None
         if not fa:
             continue
         art = build(it, fa, real)
+        if it["kind"] == "analysis" and art["cat"] in ("market", "industry", "precious", "copper"):
+            art["cat"] = "analysis"
         if art["id"] in seen_ids or art["src"]["url"] in seen_urls:
             continue
         seen_ids.add(art["id"]); seen_urls.add(art["src"]["url"])
+        per[src] = per.get(src, 0) + 1
+        if it["kind"] == "analysis":
+            n_analysis += 1
         added.append(art)
 
     if not added:
@@ -271,7 +371,8 @@ def main():
     merged = added + archive
     merged = merged[:MAX_TOTAL]
     save(merged)
-    log("✅ " + str(len(added)) + " خبر جدید: " + ", ".join(sorted({a['source'] for a in added})))
+    log("✅ " + str(len(added)) + " خبر جدید (" + str(n_analysis) + " تحلیل): "
+        + ", ".join(sorted({a['source'] for a in added})))
 
 
 if __name__ == "__main__":

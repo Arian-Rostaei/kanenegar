@@ -2,6 +2,7 @@
 import base64
 import json
 import re
+import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
@@ -45,28 +46,69 @@ def fetch(url, timeout=30):
     return raw.decode("utf-8", "ignore")
 
 
+GOOGLE_HOST = re.compile(r"^https?://([a-z0-9-]+\.)*(google\.[a-z.]+|googleusercontent\.com|gstatic\.com|"
+                         r"googleapis\.com|youtube\.com|doubleclick\.net)(/|$)", re.I)
+
+
+def is_google(url):
+    return bool(GOOGLE_HOST.match(url or ""))
+
+
+def _gnews_batch(gid):
+    """لینک واقعی خبر را از API داخلی گوگل‌نیوز می‌گیرد (روش جدید کدگذاری لینک‌ها)."""
+    sg = ts = None
+    for base in ("https://news.google.com/articles/", "https://news.google.com/rss/articles/"):
+        try:
+            page = fetch(base + gid, timeout=25)
+        except Exception:
+            continue
+        a = re.search(r'data-n-a-sg="([^"]+)"', page)
+        b = re.search(r'data-n-a-ts="([^"]+)"', page)
+        if a and b:
+            sg, ts = a.group(1), b.group(1)
+            break
+    if not sg:
+        return None
+    inner = ["garturlreq",
+             [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1, None, None, None, None, None, 0, 1],
+              "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0],
+             gid, int(ts), sg]
+    freq = [[["Fbv4je", json.dumps(inner), None, "generic"]]]
+    body = urllib.parse.urlencode({"f.req": json.dumps(freq)}).encode()
+    req = urllib.request.Request(
+        "https://news.google.com/_/DotsSplashUi/data/batchexecute", data=body,
+        headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        txt = r.read().decode("utf-8", "ignore")
+    arr = json.loads(txt.split("\n\n", 1)[1])
+    real = json.loads(arr[0][2])[1]
+    return real if isinstance(real, str) and real.startswith("http") else None
+
+
 def resolve_url(url):
-    if "news.google.com" not in url:
-        return url
+    """لینک گوگل‌نیوز را به لینک خود رسانه تبدیل می‌کند؛ اگر نشد None برمی‌گرداند."""
+    if "news.google.com" not in (url or ""):
+        return None if is_google(url) else url
+    m = re.search(r"/articles/([A-Za-z0-9_\-]+)", url)
+    if not m:
+        return None
+    gid = m.group(1)
     try:
-        page = fetch(url)
-        m = re.search(r'data-n-au="([^"]+)"', page)
-        if m:
-            return m.group(1)
-        m = re.search(r'href="(https?://(?!news\.google|www\.google|policies\.google|'
-                      r'support\.google|accounts\.google|[a-z0-9.-]*googleusercontent\.com|[a-z0-9.-]*gstatic\.com)[^"]+)"', page)
-        if m:
-            return m.group(1)
-        m = re.search(r"/articles/([A-Za-z0-9_\-]+)", url)
-        if m:
-            s = m.group(1)
-            raw = base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
-            mm = re.search(rb"https?://[^\x00-\x20\"<>]+", raw)
-            if mm:
-                return mm.group(0).decode("utf-8", "ignore")
+        real = _gnews_batch(gid)
+        if real and not is_google(real):
+            return real
     except Exception:
         pass
-    return url
+    try:
+        raw = base64.urlsafe_b64decode(gid + "=" * (-len(gid) % 4))
+        mm = re.search(rb"https?://[^\x00-\x20\"<>]+", raw)
+        if mm:
+            real = mm.group(0).decode("utf-8", "ignore")
+            if not is_google(real):
+                return real
+    except Exception:
+        pass
+    return None
 
 
 def _jsonld(page):

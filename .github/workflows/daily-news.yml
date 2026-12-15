@@ -26,20 +26,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: پاک‌سازی خبرهای با منبع خراب
+        run: python3 agent/purge_bad.py
+
       - name: اجرای ایجنت خبری
         env:
           AGENT_LLM_PROVIDER: ${{ vars.AGENT_LLM_PROVIDER || 'openai' }}
           AGENT_LLM_API_KEY: ${{ secrets.AGENT_LLM_API_KEY }}
           AGENT_LLM_BASE_URL: ${{ vars.AGENT_LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}
           AGENT_LLM_MODEL: ${{ vars.AGENT_LLM_MODEL || 'moonshotai/kimi-k2-instruct' }}
-          AGENT_MAX_NEW: ${{ vars.AGENT_MAX_NEW || '6' }}
+          AGENT_MAX_NEW: ${{ vars.AGENT_MAX_NEW || '8' }}
         run: python3 agent/pipeline.py
 
       - name: کامیت آرشیو
         run: |
           git config user.name  "kanenegar-agent"
           git config user.email "agent@kanenegar.local"
-          git add data/articles.js data/articles.json data/articles-index.js data/a feed.xml sitemap.xml
+          git add -A data feed.xml sitemap.xml
           if git diff --cached --quiet; then
             echo "تغییری نبود."
           else
@@ -65,6 +68,32 @@ jobs:
           touch _site/.nojekyll
           echo "──── فایل‌های منتشرشده ────"
           ls -la _site
+
+      - name: فونت‌ها روی خود سایت (بدون وابستگی به jsdelivr)
+        run: |
+          set +e
+          cd _site
+          for css in $(grep -oh 'https://cdn.jsdelivr.net/npm/@fontsource/[^"]*\.css' *.html | sort -u); do
+            rel="fonts/${css#https://cdn.jsdelivr.net/npm/}"
+            mkdir -p "$(dirname "$rel")/files"
+            curl -fsSL "$css" -o "$rel" || { echo "::warning::$css دانلود نشد"; continue; }
+            for f in $(grep -oE 'files/[^)]*\.woff2?' "$rel" | sort -u); do
+              curl -fsSL "$(dirname "$css")/$f" -o "$(dirname "$rel")/$f" || echo "::warning::$f دانلود نشد"
+            done
+          done
+          ok=1
+          for c in $(find fonts -name '*.css' 2>/dev/null); do
+            for f in $(grep -oE 'files/[^)]*\.woff2?' "$c" | sort -u); do
+              [ -s "$(dirname "$c")/$f" ] || ok=0
+            done
+          done
+          if [ -d fonts ] && [ "$ok" = 1 ]; then
+            sed -i 's#https://cdn.jsdelivr.net/npm/@fontsource/#fonts/@fontsource/#g' *.html
+            echo "✅ فونت‌ها محلی شدند"
+          else
+            rm -rf fonts
+            echo "::warning::فونت محلی کامل نشد؛ همان CDN می‌ماند"
+          fi
 
       - name: بررسی صفحه‌ها
         run: |
