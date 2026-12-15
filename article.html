@@ -141,7 +141,7 @@ footer a{color:var(--az);font-weight:700}
 <footer><span data-i18n="copyright">© کانه‌نگار — محتوا با ذکر منبع منتشر می‌شود.</span> · <a href="index.html" data-i18n="backHome">بازگشت به خانه</a> · <a href="market.html" data-i18n="navMarket">نبض بازار</a> · <a href="stocks.html" data-i18n="navStocks">سهام معدنی</a></footer>
 <div class="toasts" id="toasts"></div>
 
-<script src="data/articles.js"></script>
+<script src="data/articles-index.js"></script>
 <script>
 window.CATS = {
   copper:{fa:"مس",en:"Copper",c:"#E08D4F"},
@@ -259,7 +259,14 @@ window.CATS = {
 
   document.getElementById("shareBtn").addEventListener("click",share);
   document.addEventListener("langchange",render);
-  render();
+  if(art){
+    var main0=document.getElementById("main");
+    if(main0) main0.innerHTML='<p style="text-align:center;padding:80px 0;color:#9AA4B4">در حال بارگذاری…</p>';
+    fetch("data/a/"+encodeURIComponent(String(art.id).replace(/[^A-Za-z0-9_-]/g,"_"))+".json")
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(full){ var i=ARTICLES.indexOf(art); art=full; if(i>=0) ARTICLES[i]=full; render(); })
+      .catch(function(){ render(); });
+  } else render();
 })();
 </script>
 </body>
