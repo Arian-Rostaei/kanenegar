@@ -385,6 +385,33 @@ def _translate_block(src, title, source, first, tail, depth=0):
     return txt
 
 
+SYS_TITLE = ("فقط یک تیتر خبری فارسیِ روان و کامل بنویس (حداکثر ۱۲ کلمه). همهٔ کلمه‌ها فارسی باشد؛ "
+             "فقط نام شرکت‌ها، نمادهای بورسی و سرواژه‌ها (مثل UBS یا JPMorgan) می‌تواند لاتین بماند. "
+             "هیچ توضیح، نقل‌قول یا علامت اضافه ننویس.")
+
+
+def _latin_words(t):
+    """کلمه‌های لاتینِ معمولی (کوچک‌حرف؛ نه نام خاص یا سرواژه) را می‌شمارد."""
+    return [w for w in re.findall(r"[A-Za-z][A-Za-z'’-]+", t or "")
+            if w[0].islower() and len(w) >= 3]
+
+
+def _fa_ok(t, allow=1):
+    return bool(t) and _fa(t) >= 8 and len(_latin_words(t)) <= allow
+
+
+def _fix_title(cur, orig, lede):
+    if _fa_ok(cur):
+        return cur
+    for _ in range(2):
+        r = _call(SYS_TITLE, "تیتر اصلی: " + orig + "\nچکیده: " + (lede or "")[:400], max_tokens=120)
+        t = normalize_text(_clean(r["text"]).strip().strip('"«»').splitlines()[0]) if r and r.get("text") else ""
+        if _fa_ok(t):
+            print("  [llm] تیتر نیمه‌انگلیسی اصلاح شد:", t[:60])
+            return t
+    return None
+
+
 def translate_article(title, text, source_name, url, full=False):
     if not os.environ.get("AGENT_LLM_API_KEY", "").strip():
         print("  [llm] کلید تنظیم نشده.")
@@ -456,6 +483,14 @@ def translate_article(title, text, source_name, url, full=False):
         if len(first) > 30 and k not in seen:
             seen.add(k); hl.append(first)
     hl = hl[:3]
+
+    fa_title = _fix_title(normalize_text(str(meta.get("title") or "")), title, meta.get("lede"))
+    if not fa_title:
+        print("  [llm] ⛔ تیتر فارسی درست ساخته نشد؛ رد شد.")
+        return None
+    meta["title"] = fa_title
+    if meta.get("lede") and len(_latin_words(str(meta["lede"]))) > 3:
+        meta["lede"] = hl[0] if hl else ""
 
     cat = meta.get("category")
     if cat not in CATS:
