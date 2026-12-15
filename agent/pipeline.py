@@ -125,11 +125,93 @@ def build(item, fa, real_url):
     }
 
 
+SITE = "https://arian-rostaei.github.io/kanenegar/"
+
+
+def write_feeds(articles):
+    """feed.xml (RSS) و sitemap.xml را از روی آرشیو می‌سازد."""
+    from email.utils import format_datetime
+    from urllib.parse import quote
+
+    def art_url(a):
+        return SITE + "article.html?id=" + quote(a.get("id", ""))
+
+    def rfc822(d):
+        try:
+            t = dt.datetime.fromisoformat(d).replace(hour=12, tzinfo=dt.timezone.utc)
+        except Exception:
+            t = dt.datetime.now(dt.timezone.utc)
+        return format_datetime(t)
+
+    items = []
+    for a in articles[:50]:
+        items.append(
+            "<item>"
+            f"<title>{html.escape(a.get('title', ''))}</title>"
+            f"<link>{html.escape(art_url(a))}</link>"
+            f"<guid isPermaLink=\"false\">{html.escape(a.get('id', ''))}</guid>"
+            f"<pubDate>{rfc822(a.get('date', ''))}</pubDate>"
+            f"<description>{html.escape(a.get('lede', ''))}</description>"
+            f"<source url=\"{html.escape(a.get('src', {}).get('url', ''))}\">"
+            f"{html.escape(a.get('source', ''))}</source>"
+            "</item>")
+    rss = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<rss version="2.0"><channel>'
+           '<title>کانه‌نگار</title>'
+           f'<link>{SITE}</link>'
+           '<description>اخبار معدن و فلزات جهان، ترجمه‌شده به فارسی با ذکر منبع</description>'
+           '<language>fa</language>' + "".join(items) + '</channel></rss>\n')
+    (ROOT / "feed.xml").write_text(rss, encoding="utf-8")
+
+    urls = [f"<url><loc>{SITE}</loc></url>",
+            f"<url><loc>{SITE}market.html</loc></url>",
+            f"<url><loc>{SITE}stocks.html</loc></url>"]
+    for a in articles:
+        urls.append(f"<url><loc>{html.escape(art_url(a))}</loc>"
+                    f"<lastmod>{html.escape(a.get('date', ''))}</lastmod></url>")
+    sm = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+          + "".join(urls) + '</urlset>\n')
+    (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
+
+
+HEAVY = ("body", "facts", "highlights")
+
+
+def word_count(a):
+    n = sum(len(str(b.get("x", "")).split()) for b in (a.get("body") or []) if isinstance(b, dict))
+    return n + len(str(a.get("lede", "")).split())
+
+
+def write_split(articles):
+    """فهرست سبک برای صفحهٔ اصلی + یک فایل جدا برای هر مقاله."""
+    light = []
+    for a in articles:
+        x = {k: v for k, v in a.items() if k not in HEAVY and k != "en"}
+        x["wc"] = word_count(a)
+        light.append(x)
+    (DATA / "articles-index.js").write_text(
+        "/* فهرست سبک مقالات (بدون متن کامل). */\nwindow.ARTICLES_DATA = " +
+        json.dumps(light, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    one = DATA / "a"
+    one.mkdir(parents=True, exist_ok=True)
+    keep = set()
+    for a in articles:
+        name = re.sub(r"[^A-Za-z0-9_-]", "_", a.get("id", "")) + ".json"
+        keep.add(name)
+        (one / name).write_text(json.dumps(a, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for f in one.glob("*.json"):
+        if f.name not in keep:
+            f.unlink()
+
+
 def save(articles):
     DATA.mkdir(parents=True, exist_ok=True)
     ART_JSON.write_text(json.dumps(articles, ensure_ascii=False, indent=1), encoding="utf-8")
     ART_JS.write_text("/* آرشیو مقالات — فقط افزوده می‌شود. */\nwindow.ARTICLES_DATA = " +
                       json.dumps(articles, ensure_ascii=False) + ";\n", encoding="utf-8")
+    write_split(articles)
+    write_feeds(articles)
     log(f"آرشیو: {len(articles)} مقاله")
 
 
