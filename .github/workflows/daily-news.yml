@@ -39,7 +39,7 @@ jobs:
         run: |
           git config user.name  "kanenegar-agent"
           git config user.email "agent@kanenegar.local"
-          git add data/articles.js data/articles.json
+          git add data/articles.js data/articles.json data/articles-index.js data/a feed.xml sitemap.xml
           if git diff --cached --quiet; then
             echo "تغییری نبود."
           else
