@@ -18,7 +18,7 @@ const dateFmt=new Intl.DateTimeFormat("fa-IR",{year:"numeric",month:"long",day:"
 const dateShort=new Intl.DateTimeFormat("fa-IR",{month:"long",day:"numeric"});
 function pdate(iso){try{return dateFmt.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
 function pdateShort(iso){try{return dateShort.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
-function wordCount(a){return (a.body||[]).reduce((n,b)=>n+((b&&b.x)?b.x.split(/\s+/).length:0),0)+(a.lede?a.lede.split(/\s+/).length:0);}
+function wordCount(a){if(typeof a.wc==="number")return a.wc;return (a.body||[]).reduce((n,b)=>n+((b&&b.x)?b.x.split(/\s+/).length:0),0)+(a.lede?a.lede.split(/\s+/).length:0);}
 function readMin(a){return Math.max(2,Math.round(wordCount(a)/180));}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function mulberry(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
@@ -294,7 +294,8 @@ function bodyHTML(a){return (a.body||[]).map(b=>{
     if(b.t==="q")return `<blockquote>«${esc(faNum(b.x))}»<footer>— ${esc(faNum(b.by||""))}</footer></blockquote>`;
     return `<p>${esc(faNum(b.x))}</p>`;}).join("");}
 function openArticle(id,push=true){
-  const a=byId[id];if(!a)return;currentArticle=a;
+  const a=byId[id];if(!a)return;
+  location.href="article.html?id="+encodeURIComponent(id);return;
   const cat=CATS[a.cat]||{fa:"خبر",c:"#E08D4F"};const reader=$("#reader");
   reader.style.setProperty("--cc",cat.c);
   $("#readerHero").innerHTML=makeArt(a,"reader");
@@ -428,14 +429,14 @@ function init(){
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   $("#menuToggle").addEventListener("click",()=>{const n=$("#mobileNav");const open=n.classList.toggle("open");$("#menuToggle").setAttribute("aria-expanded",open);});
   $$("#mobileNav a").forEach(a=>a.addEventListener("click",()=>{$("#mobileNav").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false");}));
-  $("#nlForm").addEventListener("submit",e=>{e.preventDefault();
+  if($("#nlForm"))$("#nlForm").addEventListener("submit",e=>{e.preventDefault();
     const email=$("#nlEmail").value.trim();const msg=$("#nlMsg");
     const ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
     if(!ok){msg.className="nl-msg err";msg.textContent="لطفاً یک ایمیل معتبر وارد کنید.";return;}
     try{const list=JSON.parse(localStorage.getItem("kanenegar-newsletter")||"[]");if(!list.includes(email))list.push(email);localStorage.setItem("kanenegar-newsletter",JSON.stringify(list));}catch(err){}
     msg.className="nl-msg ok";msg.textContent="✓ ایمیل شما ثبت شد! در این نسخهٔ مستقل، اشتراک به‌صورت محلی در مرورگر شما نگهداری می‌شود.";
     $("#nlEmail").value="";toast("ایمیل شما در خبرنامهٔ کانه‌نگار ثبت شد.");});
-  function handleHash(){const h=location.hash;if(h.startsWith("#m-")){const id=h.slice(3);if(byId[id])openArticle(id,false);}}
+  function handleHash(){const h=location.hash;if(h.startsWith("#m-")){const id=h.slice(3);if(byId[id])location.replace("article.html?id="+encodeURIComponent(id));}}
   window.addEventListener("hashchange",()=>{const h=location.hash;if(h.startsWith("#m-"))handleHash();else closeReader(true);});
   window.addEventListener("popstate",()=>{const h=location.hash;if(h.startsWith("#m-"))handleHash();else closeReader(true);});
   handleHash();
