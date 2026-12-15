@@ -54,7 +54,7 @@ def resolve_url(url):
         if m:
             return m.group(1)
         m = re.search(r'href="(https?://(?!news\.google|www\.google|policies\.google|'
-                      r'support\.google|accounts\.google)[^"]+)"', page)
+                      r'support\.google|accounts\.google|[a-z0-9.-]*googleusercontent\.com|[a-z0-9.-]*gstatic\.com)[^"]+)"', page)
         if m:
             return m.group(1)
         m = re.search(r"/articles/([A-Za-z0-9_\-]+)", url)
