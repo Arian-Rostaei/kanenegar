@@ -378,7 +378,7 @@ def main():
         if len(text) < 600:
             log(f"متن ناکافی ({len(text)}) → رد: {it['title'][:55]}")
             continue
-        log(f"ترجمهٔ کامل ({len(text)} نویسه) — {src} [{it['kind']}]: {it['title'][:55]}")
+        log(f"متن منبع ({len(text)} نویسه) — {src} [{it['kind']}]: {it['title'][:55]}")
         try:
             fa = llm.translate_article(it["title"], text, src, real, full=FULL)
         except Exception as e:

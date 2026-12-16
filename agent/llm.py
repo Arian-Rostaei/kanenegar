@@ -454,7 +454,7 @@ def translate_article(title, text, source_name, url, full=False):
             body[-1] = _trim_partial(body[-1])
         print(f"  [llm] خلاصهٔ بازنویسی‌شده: {len(body)} پاراگراف")
     # guard against degenerate output: label-only lines, repeats, "no info" analyses
-    _seen, _clean = set(), []
+    _seen, _kept = set(), []
     for p in body:
         core = re.sub(r"^(زیرتیتر|نقل)\|", "", p).strip()
         if len(core) < 25 or re.fullmatch(r"[\w\s‌]{0,20}[:：]", core):
@@ -462,11 +462,11 @@ def translate_article(title, text, source_name, url, full=False):
         key = re.sub(r"\W+", "", core)[:80]
         if key in _seen:
             continue
-        _seen.add(key); _clean.append(p)
-    if len(body) >= 6 and len(_clean) < len(body) * 0.5:
-        print(f"  [llm] خروجی تکراری/خراب ({len(_clean)}/{len(body)})؛ رد شد.")
+        _seen.add(key); _kept.append(p)
+    if len(body) >= 6 and len(_kept) < len(body) * 0.5:
+        print(f"  [llm] خروجی تکراری/خراب ({len(_kept)}/{len(body)})؛ رد شد.")
         return None
-    body = _clean
+    body = _kept
     if any(re.search(r"(متن (ارائه|داده)‌?شده|اطلاعات واقعی|نمی‌توان .*استخراج)", p) for p in body):
         print("  [llm] مدل گفته متن اطلاعات ندارد؛ رد شد.")
         return None
