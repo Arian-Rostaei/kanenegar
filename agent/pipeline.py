@@ -83,22 +83,44 @@ def fetch_feed(feed):
                 source, title = tail.strip(), head.strip()
         items.append({"title": title, "link": link.strip(),
                       "summary": desc.strip()[:900], "source": source,
-                      "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE)})
+                      "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE),
+                      "general": feed.get("name") in GENERAL_FEEDS})
     return items
 
 
+# فیدهای خبری عمومی (نه تخصصی معدن): فیلتر سخت‌گیرانه‌تر
+GENERAL_FEEDS = {"Nikkei Asia", "SCMP", "Yonhap", "China Daily", "Asia Times", "BBC Business",
+                 "The Guardian", "Al Jazeera", "CNBC"}
+
+
+def _hit(blob, k):
+    k = k.lower()
+    tail = r"[a-z]*" if k.endswith(("geolog", "metallurg", "mineralog")) else r"(?:s|es)?(?![a-z])"
+    return re.search(r"(?<![a-z])" + re.escape(k) + tail, blob) is not None
+
+
 def _has(blob, words):
-    for k in words:
-        if re.search(r"(?<![a-z])" + re.escape(k.lower()) + r"(?![a-z])", blob):
-            return True
-    return False
+    return any(_hit(blob, k) for k in words)
+
+
+# کلمه‌های چندمعنا (سپردهٔ بانکی، رزمایش، مترو، مین زمینی، ...) به‌تنهایی کافی نیستند
+WEAK = {"deposit", "drill", "underground", "mine", "miner", "concentrate", "refinery",
+        "steel", "metals", "vale", "exploration", "teck", "lme"}
+
+
+def _mining_hit(blob):
+    strong = [k for k in feeds.KEYWORDS if k.lower() not in WEAK]
+    if _has(blob, strong):
+        return True
+    hits = {k for k in WEAK if _hit(blob, k)}
+    return len(hits) >= 2 and bool(hits - {"deposit", "drill", "underground", "vale"})
 
 
 def relevant(it):
     blob = (it["title"] + " " + it["summary"]).lower()
     if it.get("kind") == "geo":
         return _has(blob, feeds.GEO_WORDS)
-    if not _has(blob, feeds.KEYWORDS):
+    if not (_mining_hit(blob) if it.get("general") else _has(blob, feeds.KEYWORDS)):
         return False
     if it.get("kind") == "analysis":
         return _has(blob, feeds.ANALYSIS_WORDS)

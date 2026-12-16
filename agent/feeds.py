@@ -103,5 +103,5 @@ KEYWORDS = [
     "LME", "BHP", "Rio Tinto", "Glencore", "Freeport", "Codelco", "Vale",
     "First Quantum", "Teck", "Newmont", "Barrick", "Albemarle", "SQM",
     "Grasberg", "Kamoa", "Simandou", "Escondida", "Cobre Panama", "Thacker Pass",
-    "metals", "bullion", "steel",
+    "metals", "bullion", "steel", "mineral", "coal", "potash", "gallium", "germanium", "antimony", "seabed mining",
 ]
