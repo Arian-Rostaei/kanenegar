@@ -27,7 +27,7 @@ MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "8"))
 MAX_PER_SOURCE = int(os.environ.get("AGENT_MAX_PER_SOURCE", "2"))
 MAX_PER_SOURCE_DAY = int(os.environ.get("AGENT_MAX_PER_SOURCE_DAY", "4"))
 MAX_ANALYSIS = int(os.environ.get("AGENT_MAX_ANALYSIS", "3"))
-MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "1"))
+MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "2"))
 RECENT_DAYS = int(os.environ.get("AGENT_RECENT_DAYS", "4"))
 # پیش‌فرض: خلاصهٔ بازنویسی‌شده (کپی‌رایت). فقط با AGENT_FULL_TRANSLATION=1 ترجمهٔ کامل.
 FULL = os.environ.get("AGENT_FULL_TRANSLATION", "0") == "1"
@@ -86,7 +86,7 @@ def fetch_feed(feed):
                       "summary": desc.strip()[:900], "source": source,
                       "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE),
                       "general": feed.get("name") in GENERAL_FEEDS,
-                      "region": bool(feed.get("region"))})
+                      "region": bool(feed.get("region")), "feed": feed["url"]})
     return items
 
 
@@ -123,7 +123,7 @@ def relevant(it):
     if _has(it["title"].lower(), feeds.NEG_WORDS):
         return False
     if it.get("kind") == "geo":
-        return _has(blob, feeds.GEO_WORDS) and _has(blob, feeds.ECON_GEO)
+        return _has(blob, feeds.GEO_WORDS)
     if not (_mining_hit(blob) if it.get("general") else _has(blob, feeds.KEYWORDS)):
         return False
     if it.get("kind") == "analysis":
@@ -386,12 +386,15 @@ def main():
     # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
     picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], 2 if x.get("region") else (3 if x["source"] == "MINING.COM" else 4)))
     added, per, n_analysis, n_geo = [], {}, 0, 0
+    per_feed = {}
     for it in picked:
         if len(added) >= MAX_NEW:
             break
         if it["kind"] == "analysis" and n_analysis >= MAX_ANALYSIS:
             continue
         if it["kind"] == "geo" and n_geo >= MAX_GEO:
+            continue
+        if it.get("region") and per_feed.get(it["feed"], 0) >= 1:
             continue
         real = extract.resolve_url(it["link"])
         if not real:
@@ -436,6 +439,7 @@ def main():
             continue
         seen_ids.add(art["id"]); seen_urls.add(art["src"]["url"])
         per[src] = per.get(src, 0) + 1
+        per_feed[it["feed"]] = per_feed.get(it["feed"], 0) + 1
         if it["kind"] == "analysis":
             n_analysis += 1
         if it["kind"] == "geo":

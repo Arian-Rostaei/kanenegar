@@ -100,7 +100,7 @@ NEG_WORDS = ["theft", "thieves", "stolen", "steal", "robbery", "robbed", "knifep
              "jeweller", "ski", "skiing", "halfpipe", "resort", "tanker", "naval mine", "sea mine", "landmine",
              "land mine", "minefield", "obituary", "passed away", "bitcoin", "crypto", "cryptocurrency",
              "olympic", "medal", "football", "soccer", "gold medal", "golden globe",
-             "pork", "restaurant", "recipe", "wedding", "horoscope"]
+             "enriched uranium", "enrichment", "nuclear deal", "nuclear talks", "pork", "restaurant", "recipe", "wedding", "horoscope"]
 
 # زمین‌شناسیِ مرتبط با معدن و منابع (نه زلزله و آتش‌فشان و یخ قطبی)
 ECON_GEO = ["ore", "deposit", "deposits", "mineral", "minerals", "critical minerals", "lithium", "rare earth",
