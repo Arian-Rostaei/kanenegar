@@ -37,7 +37,8 @@ FEEDS = [
     {"name": "MINING.COM", "type": "rss", "kind": "news", "cap": 2, "url": "https://www.mining.com/feed/"},
     {"name": "Mining Technology", "type": "rss", "kind": "news", "url": "https://www.mining-technology.com/feed/"},
     {"name": "The Northern Miner", "type": "rss", "kind": "news", "url": "https://www.northernminer.com/feed/"},
-    {"name": "Resource World", "type": "rss", "kind": "news", "url": "https://www.resourceworld.com/feed/"},
+    {"name": "Resource World", "type": "rss", "kind": "news", "cap": 1, "url": "https://www.resourceworld.com/feed/"},
+    {"name": "International Mining", "type": "rss", "kind": "news", "url": "https://im-mining.com/feed/"},
 
     # --- جست‌وجوی موضوعی ---
     {"name": "Google News", "type": "gnews", "kind": "news",
@@ -50,6 +51,16 @@ FEEDS = [
      "url": GN + "(%22critical+minerals%22+OR+%22rare+earths%22)+(defense+OR+military+OR+export+controls)+when:3d"},
     {"name": "Google News", "type": "gnews", "kind": "news",
      "url": GN + "(lithium+OR+graphite+OR+cobalt)+(battery+OR+EV)+supply+when:3d"},
+
+    # --- تنوع منطقه‌ای و موضوعی ---
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
+     "url": GN + "(mining+OR+copper+OR+gold+OR+cobalt)+(Africa+OR+Congo+OR+Zambia+OR+Ghana+OR+Mali+OR+%22South+Africa%22)+when:3d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
+     "url": GN + "(mining+OR+copper+OR+uranium+OR+%22rare+earth%22)+(Kazakhstan+OR+Uzbekistan+OR+Mongolia+OR+Saudi+OR+Turkey+OR+Iran+OR+Pakistan)+when:4d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
+     "url": GN + "(mining+OR+copper+OR+lithium)+(Chile+OR+Peru+OR+Argentina+OR+Brazil+OR+Mexico)+when:3d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
+     "url": GN + "(%22iron+ore%22+OR+steel+OR+aluminium+OR+aluminum+OR+zinc+OR+nickel)+(price+OR+output+OR+demand+OR+China)+when:2d"},
 
     # --- آسیا و آسیای شرقی ---
     {"name": "Google News", "type": "gnews", "kind": "news",
@@ -83,6 +94,19 @@ GENERIC_SOURCE = ("breaking news", "latest news", "home", "news", "homepage", "g
 
 # دامنه‌هایی که پشت دیوار پرداخت‌اند یا متن نمی‌دهند
 SKIP_DOMAINS = ("wsj.com", "ft.com", "bloomberg.com", "barrons.com", "economist.com", "seekingalpha.com")
+
+# خبرهایی که با وجود کلیدواژهٔ معدنی، ربطی به معدن ندارند (سرقت، جواهرفروشی، مین دریایی، اسکی، ...)
+NEG_WORDS = ["theft", "thieves", "stolen", "steal", "robbery", "robbed", "knifepoint", "jewelry", "jewellery",
+             "jeweller", "ski", "skiing", "halfpipe", "resort", "tanker", "naval mine", "sea mine", "landmine",
+             "land mine", "minefield", "obituary", "passed away", "bitcoin", "crypto", "cryptocurrency",
+             "olympic", "medal", "football", "soccer", "gold medal", "golden globe",
+             "pork", "restaurant", "recipe", "wedding", "horoscope"]
+
+# زمین‌شناسیِ مرتبط با معدن و منابع (نه زلزله و آتش‌فشان و یخ قطبی)
+ECON_GEO = ["ore", "deposit", "deposits", "mineral", "minerals", "critical minerals", "lithium", "rare earth",
+            "rare earths", "copper", "gold", "silver", "nickel", "cobalt", "uranium", "graphite", "natural hydrogen",
+            "geothermal", "mining", "mine", "mines", "exploration", "geochemical", "metal", "metals", "helium",
+            "tungsten", "antimony", "gallium", "germanium", "potash", "phosphate", "iron"]
 
 # خبرهای تحلیلی باید یکی از این کلیدواژه‌ها را داشته باشند
 ANALYSIS_WORDS = ["forecast", "outlook", "target", "expects", "sees", "predict", "projection",

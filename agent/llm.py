@@ -399,7 +399,8 @@ def _translate_block(src, title, source, first, tail, depth=0):
     return txt
 
 
-SYS_TITLE = ("فقط یک تیتر خبری فارسیِ روان و کامل بنویس (حداکثر ۱۲ کلمه). همهٔ کلمه‌ها فارسی باشد؛ "
+SYS_TITLE = ("فقط یک تیتر خبری فارسیِ روان، دقیق و کامل بنویس (حداکثر ۱۲ کلمه). همهٔ کلمه‌ها فارسی باشد (نه عربی)؛ "
+             "معنای تیتر اصلی را دقیق برسان، اعداد و واحدها (میلیون/میلیارد) را درست برگردان و پیشوندی مثل «تیتر:» ننویس. "
              "فقط نام شرکت‌ها، نمادهای بورسی و سرواژه‌ها (مثل UBS یا JPMorgan) می‌تواند لاتین بماند. "
              "هیچ توضیح، نقل‌قول یا علامت اضافه ننویس.")
 
@@ -410,16 +411,28 @@ def _latin_words(t):
             if w[0].islower() and len(w) >= 3]
 
 
+ARABIC_ONLY = re.compile(r"[ةإ]|(?<![\u0600-\u06FF])(?:عن|علماء|الذي|التي|هذا|هذه|إلى|على|في)(?![\u0600-\u06FF])")
+MIXED = re.compile(r"[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]")
+TITLE_PREFIX = re.compile(r"^\s*(?:تیتر(?:\s*(?:فارسی|خبری|اصلی))?|عنوان|Title)\s*[:：]\s*", re.I)
+
+
+def _strip_prefix(t):
+    t = (t or "").replace("ك", "ک").replace("ي", "ی")
+    return TITLE_PREFIX.sub("", t).strip().strip('"«»').strip()
+
+
 def _fa_ok(t, allow=1):
-    return bool(t) and _fa(t) >= 8 and len(_latin_words(t)) <= allow
+    return (bool(t) and _fa(t) >= 8 and len(_latin_words(t)) <= allow
+            and not ARABIC_ONLY.search(t) and not MIXED.search(t) and not TITLE_PREFIX.match(t))
 
 
 def _fix_title(cur, orig, lede):
+    cur = _strip_prefix(cur)
     if _fa_ok(cur):
         return cur
     for _ in range(2):
         r = _call(SYS_TITLE, "تیتر اصلی: " + orig + "\nچکیده: " + (lede or "")[:400], max_tokens=120)
-        t = normalize_text(_clean(r["text"]).strip().strip('"«»').splitlines()[0]) if r and r.get("text") else ""
+        t = _strip_prefix(normalize_text(_clean(r["text"]).strip().splitlines()[0])) if r and r.get("text") else ""
         if _fa_ok(t):
             print("  [llm] تیتر نیمه‌انگلیسی اصلاح شد:", t[:60])
             return t

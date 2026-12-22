@@ -27,7 +27,8 @@ MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "8"))
 MAX_PER_SOURCE = int(os.environ.get("AGENT_MAX_PER_SOURCE", "2"))
 MAX_PER_SOURCE_DAY = int(os.environ.get("AGENT_MAX_PER_SOURCE_DAY", "4"))
 MAX_ANALYSIS = int(os.environ.get("AGENT_MAX_ANALYSIS", "3"))
-MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "2"))
+MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "1"))
+RECENT_DAYS = int(os.environ.get("AGENT_RECENT_DAYS", "4"))
 # پیش‌فرض: خلاصهٔ بازنویسی‌شده (کپی‌رایت). فقط با AGENT_FULL_TRANSLATION=1 ترجمهٔ کامل.
 FULL = os.environ.get("AGENT_FULL_TRANSLATION", "0") == "1"
 MAX_TOTAL = int(os.environ.get("AGENT_MAX_TOTAL", "400"))
@@ -84,7 +85,8 @@ def fetch_feed(feed):
         items.append({"title": title, "link": link.strip(),
                       "summary": desc.strip()[:900], "source": source,
                       "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE),
-                      "general": feed.get("name") in GENERAL_FEEDS})
+                      "general": feed.get("name") in GENERAL_FEEDS,
+                      "region": bool(feed.get("region"))})
     return items
 
 
@@ -118,8 +120,10 @@ def _mining_hit(blob):
 
 def relevant(it):
     blob = (it["title"] + " " + it["summary"]).lower()
+    if _has(it["title"].lower(), feeds.NEG_WORDS):
+        return False
     if it.get("kind") == "geo":
-        return _has(blob, feeds.GEO_WORDS)
+        return _has(blob, feeds.GEO_WORDS) and _has(blob, feeds.ECON_GEO)
     if not (_mining_hit(blob) if it.get("general") else _has(blob, feeds.KEYWORDS)):
         return False
     if it.get("kind") == "analysis":
@@ -144,6 +148,39 @@ def same_story(title, others):
         if w and ow and len(w & ow) / min(len(w), len(ow)) >= 0.5:
             return True
     return False
+
+
+# نام‌های پرتکرار که به‌تنهایی نشانهٔ «همان ماجرا» نیستند
+COMMON_NAMES = {"gold", "silver", "copper", "china", "chinese", "us", "u.s.", "usa", "canada", "canadian", "mining",
+                "mine", "metals", "metal", "iron", "ore", "lithium", "nickel", "the", "new", "world", "global",
+                "price", "prices", "rare", "earth", "earths", "bank", "group", "resources", "minerals", "corp",
+                "inc", "ltd", "says", "first", "north", "south", "west", "east", "american", "australia",
+                "australian", "africa", "african", "india", "indian", "trump", "december", "2026", "2027", "2028",
+                "scientists", "discover", "discovers", "survey", "geological", "says", "sees", "forecast",
+                "project", "projects", "drill", "results", "earth", "earth's", "earths", "study", "could",
+                "will", "with", "from", "after", "over", "into", "update", "updates", "announces", "reports",
+                "forecasts", "expects", "outlook", "price", "deadly"}
+
+
+def names(t):
+    """نام‌های خاص (کلمه‌های بزرگ‌حرف) تیتر انگلیسی."""
+    out = set()
+    for w in re.findall(r"[A-Z][A-Za-z\-']+", t or ""):
+        lw = w.lower().strip("'")
+        if len(lw) > 3 and lw not in COMMON_NAMES:
+            out.add(lw)
+    return out
+
+
+def saturated(title, recent_titles, limit=2):
+    """اگر یک ماجرا (مثلاً «Los Bronces») در چند روز اخیر دست‌کم limit بار پوشش داده شده، رد می‌شود."""
+    if same_story(title, recent_titles):
+        return True
+    n = names(title)
+    if len(n) < 2:
+        return False
+    hits = sum(1 for o in recent_titles if len(n & names(o)) >= 2)
+    return hits >= limit
 
 
 def clean_source(name, url):
@@ -325,6 +362,8 @@ def main():
     seen_urls = {a.get("src", {}).get("url") for a in archive}
     seen_ids = {a.get("id") for a in archive}
     seen_titles = {norm(a.get("src", {}).get("orig", "")) for a in archive}
+    since = (dt.date.today() - dt.timedelta(days=RECENT_DAYS)).isoformat()
+    recent_titles = [a.get("src", {}).get("orig", "") for a in archive if (a.get("date") or "") >= since]
     used_today = {}
     for a in archive:
         if a.get("date") == today:
@@ -345,7 +384,7 @@ def main():
 
     picked = pick_round_robin(cands, used_today)
     # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
-    picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], 2 if x["source"] == "MINING.COM" else 3))
+    picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], 2 if x.get("region") else (3 if x["source"] == "MINING.COM" else 4)))
     added, per, n_analysis, n_geo = [], {}, 0, 0
     for it in picked:
         if len(added) >= MAX_NEW:
@@ -360,6 +399,9 @@ def main():
             continue
         if same_story(it["title"], [a["src"]["orig"] for a in added]):
             log(f"همان خبر از رسانهٔ دیگر → رد: {it['title'][:55]}")
+            continue
+        if saturated(it["title"], recent_titles + [a["src"]["orig"] for a in added]):
+            log(f"ماجرای تکراری در روزهای اخیر → رد: {it['title'][:55]}")
             continue
         if re.search(r"/(videos?|live|podcasts?|gallery)/", real):
             log(f"ویدیو/زنده → رد: {real[:60]}")
