@@ -171,6 +171,7 @@ footer a:hover{color:var(--copper)}
   var fa = function(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});};
   var fdate = function(s){try{return new Date(s+'T12:00:00Z').toLocaleDateString('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'});}catch(e){return s;}};
   var gdate = function(s){try{return new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return s;}};
+  var DESKS={copper:["آذر","مس"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
   var esc = function(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;};
   var box = document.getElementById('wk'), sel = document.getElementById('wk-sel');
   if(!issues.length){box.innerHTML='<div class="wk-empty">نخستین شمارهٔ هفته‌نامه جمعه منتشر می‌شود.</div>';return;}
@@ -182,7 +183,7 @@ footer a:hover{color:var(--copper)}
     (x.sections||[]).forEach(function(s){
       h += '<section class="wk-sec"><h2><i style="background:'+(colors[s.key]||'var(--teal)')+'"></i>'+esc(s.name)+'</h2>';
       s.items.forEach(function(it){
-        h += '<a class="wk-it" href="article.html?id='+encodeURIComponent(it.id)+'"><b>'+esc(it.title)+'</b><span>'+esc(it.text)+'</span><small>'+esc(it.source)+' · '+fdate(it.date)+' <span dir="ltr">('+gdate(it.date)+')</span></small></a>';
+        h += '<a class="wk-it" href="article.html?id='+encodeURIComponent(it.id)+'"><b>'+esc(it.title)+'</b><span>'+esc(it.text)+'</span><small>'+(DESKS[it.cat]?'✍︎ '+esc(DESKS[it.cat][0])+' · ':'')+esc(it.source)+' · '+fdate(it.date)+' <span dir="ltr">('+gdate(it.date)+')</span></small></a>';
       });
       h += '</section>';
     });

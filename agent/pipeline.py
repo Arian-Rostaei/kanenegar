@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import feeds
 import llm
 import extract
+import desks
 import textclean
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -399,6 +400,14 @@ def main():
     # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
     # اول از هر منبع یک خبر (دور اول)، بعد دور دوم؛ داخل هر دور: اقتصادی، علمی، منطقه‌ای، بقیه
     picked.sort(key=lambda x: (x.get("rnd", 0), {"analysis": 0, "geo": 1}.get(x["kind"], x.get("prio", 2) if x.get("region") else (3 if x["source"] == "MINING.COM" else 4))))
+    # میزها: اول از هر میز تخصصی یک خبر، بعد بقیه
+    for it in picked:
+        it["desk"] = "analysis" if it["kind"] == "analysis" else ("geo" if it["kind"] == "geo" else desks.guess(it["title"], it.get("summary", "")))
+    first, rest, seen_desk = [], [], set()
+    for it in picked:
+        (rest if it["desk"] in seen_desk else first).append(it)
+        seen_desk.add(it["desk"])
+    picked = first + rest
     added, per, n_analysis, n_geo = [], {}, 0, 0
     per_feed = {}
     for it in picked:
@@ -438,6 +447,7 @@ def main():
             log(f"متن ناکافی ({len(text)}) → رد: {it['title'][:55]}")
             continue
         log(f"متن منبع ({len(text)} نویسه) — {src} [{it['kind']}]: {it['title'][:55]}")
+        llm.DESK_PERSONA = desks.persona(it.get("desk", ""))
         try:
             fa = llm.translate_article(it["title"], text, src, real, full=FULL)
         except Exception as e:
@@ -449,6 +459,9 @@ def main():
             art["cat"] = "analysis"
         if it["kind"] == "geo" and art["cat"] in ("market", "industry", "politics"):
             art["cat"] = "geo"
+        d = desks.DESKS.get(art["cat"])
+        if d:
+            art["desk"] = {"name": d["name"], "fa": d["fa"]}
         if art["id"] in seen_ids or art["src"]["url"] in seen_urls:
             continue
         seen_ids.add(art["id"]); seen_urls.add(art["src"]["url"])

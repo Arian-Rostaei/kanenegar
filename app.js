@@ -16,6 +16,8 @@ function faNum(v){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 const dateFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"});
 const dateShort=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{month:"long",day:"numeric"});
+const DESKS={copper:["آذر","مس"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
+function byline(a){const d=DESKS[a.cat];return d?`✍︎ ${d[0]} · میز هوشمند ${d[1]}`:"";}
 function pdate(iso){try{return dateFmt.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
 const gFmt=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"});
 function gdate(iso){try{return gFmt.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
@@ -158,6 +160,7 @@ function cardHTML(a,i){
       <div class="card-foot">
         <span class="src-badge"><i></i>${esc(a.src?a.src.name:"")}</span>
         <span>${pdate(a.date)} <small class="gd" dir="ltr" style="opacity:.6;font-size:.85em">${gdate(a.date)}</small> · ${faNum(readMin(a))} دقیقه</span>
+        <span class="byline" style="display:block;font-size:.74rem;opacity:.75">${esc(byline(a))}</span>
       </div>
     </div>
   </article>`;
@@ -304,7 +307,7 @@ function openArticle(id,push=true){
   $("#readerCat").innerHTML=`<span class="chip" style="color:${cat.c};border-color:${cat.c}66;background:${cat.c}1f">${esc(cat.fa)}</span>`;
   $("#readerTitle").textContent=faNum(a.title);
   $("#readerLede").textContent=faNum(a.lede||"");
-  $("#readerMeta").innerHTML=`<span>${esc(a.src?a.src.name:"")}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${pdate(a.date)}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${faNum(readMin(a))} دقیقه مطالعه</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${faNum(wordCount(a))} واژه</span>`;
+  $("#readerMeta").innerHTML=`<span>${esc(a.src?a.src.name:"")}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${esc(byline(a))}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${pdate(a.date)}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${faNum(readMin(a))} دقیقه مطالعه</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${faNum(wordCount(a))} واژه</span>`;
   $("#readerFacts").innerHTML=(a.facts||[]).map(f=>`<div class="fact"><b>${esc(faNum(f[0]))}</b><span>${esc(faNum(f[1]))}</span></div>`).join("");
   $("#readerProse").innerHTML=bodyHTML(a);
   $("#readerTags").innerHTML=(a.tags||[]).map(t=>`<span class="tag">#${esc(faNum(t))}</span>`).join("");

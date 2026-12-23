@@ -67,6 +67,16 @@ FEEDS = [
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
      "url": GN + "(%22iron+ore%22+OR+steel+OR+aluminium+OR+aluminum+OR+zinc+OR+nickel)+(price+OR+output+OR+demand+OR+China)+when:2d"},
 
+
+    # --- میزهای تخصصی (برای اینکه هر بخش خبر داشته باشد) ---
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 2.2,
+     "url": GN + "(%22rare+earth%22+OR+tungsten+OR+antimony+OR+gallium+OR+germanium)+when:3d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 2.2,
+     "url": GN + "(lithium+OR+cobalt+OR+graphite+OR+nickel)+(mine+OR+project+OR+price)+when:3d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 2.2,
+     "url": GN + "(mining+law+OR+mining+royalty+OR+mining+licence+OR+mining+code)+when:4d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 2.2,
+     "url": GN + "(silver+OR+platinum+OR+palladium)+(price+OR+mine+OR+demand)+when:3d"},
     # رسانه‌های تخصصی که RSS مستقیم ندارند یا مسدودند
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 2, "prio": 2.5,
      "url": GN + "(site:mining-technology.com+OR+site:mining-journal.com+OR+site:miningweekly.com+OR+site:kitco.com+OR+site:bnamericas.com+OR+site:fastmarkets.com)+when:3d"},

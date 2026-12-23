@@ -111,6 +111,7 @@ PREFER = ["gpt-oss-120b", "qwen3.8", "kimi-k2", "qwen3", "llama-4-maverick",
 # مدل‌هایی که چت متنی نیستند
 NON_CHAT = ("whisper", "orpheus", "prompt-guard", "safeguard", "tts", "guard", "compound")
 _MODELS_CACHE = {}
+DESK_PERSONA = ""  # پیشوند تخصصی میز؛ pipeline پیش از هر خبر تنظیمش می‌کند
 
 COMMENT_RE = re.compile(
     r"(^\s*\d*\s*(comments?|discussion|replies|reply|like|likes|share|subscribe)\b"
@@ -171,6 +172,8 @@ def _models(base, key):
 
 def _call(system, user, max_tokens=4000, temperature=0.15):
     """برمی‌گرداند: {'text','finish','model'} — finish=='length' یعنی خروجی بریده شده."""
+    if DESK_PERSONA:
+        system = DESK_PERSONA + system
     key = os.environ.get("AGENT_LLM_API_KEY", "").strip()
     if not key:
         return None
