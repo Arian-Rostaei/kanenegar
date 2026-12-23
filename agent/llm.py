@@ -72,6 +72,7 @@ _RULES = (
     "همهٔ عددها، درصدها، واحدها و تاریخ‌ها دقیقاً همان مقدار متن اصلی؛ سال را هرگز عوض نکن. "
     "تمام متن فارسی باشد؛ وسط متن به انگلیسی سوییچ نکن؛ فقط اسم خاصِ خارج از واژه‌نامه لاتین بماند. "
     "نظرات کاربران، کامنت‌ها، خبرهای مرتبط و تبلیغ را ترجمه نکن. "
+    "قانون دقت: هر عدد، درصد، تاریخ، سال و نام را دقیقاً همان‌طور که در متن منبع آمده بیاور؛ هیچ عددی را خودت حساب، گرد یا حدس نزن و عددی که در منبع نیست ننویس. "
     "واژه‌نامهٔ نمونه: " + _WA
 )
 
@@ -90,6 +91,7 @@ SYS_SUMMARY = (
     "حداکثر یک نقل‌قول کوتاه (کمتر از ۲۵ کلمه) در خطی که با «> » شروع شود، به شکل «> متن || گوینده». "
     "هر پاراگراف یک خط، بین پاراگراف‌ها یک خط خالی. بدون تیتر، بدون مقدمه، بدون JSON. "
     "همه‌چیز فارسی؛ فقط نام خاص خارج از واژه‌نامه لاتین بماند. کپشن عکس، کامنت و تبلیغ را نیاور. "
+    "قانون دقت: هر عدد، درصد، تاریخ، سال و نام را دقیقاً همان‌طور که در متن منبع آمده بیاور؛ هیچ عددی را خودت حساب، گرد یا حدس نزن و عددی که در منبع نیست ننویس. "
     "واژه‌نامهٔ نمونه: " + _WA
 )
 
@@ -457,6 +459,40 @@ def _fix_title(cur, orig, lede):
     return None
 
 
+
+# ─── کنترل عددها: هر عدد خبر باید در متن منبع وجود داشته باشد ───
+def _nums(s):
+    s = (s or "").translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٫٬", "0123456789.,"))
+    s = re.sub(r"(?<=\d),(?=\d{3}\b)", "", s)
+    out = set()
+    for m in re.findall(r"\d+(?:\.\d+)?", s):
+        try:
+            v = float(m)
+        except ValueError:
+            continue
+        if v < 10 or (1900 <= v <= 2100 and "." not in m):
+            continue  # عددهای تک‌رقمی (اغلب به حروف در منبع) و سال‌ها (جدا بررسی می‌شوند)
+        out.add(v)
+    return out
+
+
+def _bad_numbers(fa_text, src_nums):
+    bad = []
+    for v in sorted(_nums(fa_text)):
+        if not any(abs(v - w) <= max(0.051, abs(w) * 0.005) for w in src_nums):
+            bad.append(v)
+    return bad
+
+
+SYS_FIXNUM = ("ویراستار دقیق خبر هستی. متن فارسی زیر خلاصهٔ یک خبر است و چند عدد آن در متن منبع نیامده یا اشتباه است. "
+              "فقط همان عددها را مطابق متن منبع اصلاح کن؛ اگر عددی در منبع نیست، آن عبارت را بدون عدد بازنویسی کن. "
+              "هیچ تغییر دیگری نده، هیچ عدد جدیدی نساز، و همان پاراگراف‌ها را با همان ترتیب، هر کدام در یک خط جدا، برگردان. فقط متن.")
+
+
+def _fmt_num(v):
+    return str(int(v)) if v == int(v) else str(v)
+
+
 def translate_article(title, text, source_name, url, full=False):
     if not os.environ.get("AGENT_LLM_API_KEY", "").strip():
         print("  [llm] کلید تنظیم نشده.")
@@ -527,6 +563,22 @@ def translate_article(title, text, source_name, url, full=False):
         oy = set(re.findall(r"(?:19|20)\d{2}", _en_digits("\n".join(body))))
         if oy - sy:
             problems.append("سال ناهمخوان: " + ",".join(sorted(oy - sy)))
+    # عددهای ساختگی یا اشتباه: یک بار اصلاح با ویراستار، وگرنه رد
+    src_nums = _nums(text)
+    bad = _bad_numbers("\n".join(prose), src_nums)
+    if bad and not problems:
+        print("  [llm] عدد بدون پشتوانه در منبع:", ", ".join(_fmt_num(b) for b in bad[:8]), "→ ویرایش")
+        fx = _call(SYS_FIXNUM, "عددهای مشکوک: " + "، ".join(_fmt_num(b) for b in bad) +
+                   "\n\n=== متن منبع ===\n" + text[:9000] + "\n\n=== متن فارسی ===\n" + "\n".join(body), max_tokens=2200)
+        fixed = _parse_body(_clean(fx["text"])) if fx and fx.get("text") else []
+        if fixed and len(fixed) >= max(3, len(body) - 2):
+            body = fixed
+            prose = [p for p in body if not p.startswith(("زیرتیتر|", "نقل|"))]
+            bad = _bad_numbers("\n".join(prose), src_nums)
+        if bad:
+            problems.append("عدد بدون پشتوانه: " + ",".join(_fmt_num(b) for b in bad[:5]))
+        else:
+            print("  [llm] ✅ عددها اصلاح و تأیید شد")
     if problems:
         print("  [llm] ⛔ رد در دروازهٔ ورود:", "; ".join(problems))
         return None
@@ -546,7 +598,7 @@ def translate_article(title, text, source_name, url, full=False):
     for h in (meta.get("highlights") or []):
         h = normalize_text(str(h).strip())
         k = re.sub(r"\s+", " ", h)
-        if h and k not in seen and _fa(h) > 8:
+        if h and k not in seen and _fa(h) > 8 and not _bad_numbers(h, src_nums):
             seen.add(k); hl.append(h)
     for p in prose:
         if len(hl) >= 3:
@@ -561,7 +613,11 @@ def translate_article(title, text, source_name, url, full=False):
     if not fa_title:
         print("  [llm] ⛔ تیتر فارسی درست ساخته نشد؛ رد شد.")
         return None
+    if _bad_numbers(fa_title, src_nums):
+        print("  [llm] ⛔ عدد تیتر در منبع نیست:", fa_title[:60]); return None
     meta["title"] = fa_title
+    if meta.get("lede") and _bad_numbers(str(meta["lede"]), src_nums):
+        meta["lede"] = hl[0] if hl else ""
     if meta.get("lede") and len(_latin_words(str(meta["lede"]))) > 3:
         meta["lede"] = hl[0] if hl else ""
 
