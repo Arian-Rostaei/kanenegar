@@ -140,6 +140,8 @@ def relevant(it):
     blob = (it["title"] + " " + it["summary"]).lower()
     if _has(it["title"].lower(), feeds.NEG_WORDS):
         return False
+    if QUAKE_SMALL.search(it["title"]) or JUNK_TITLE.search(it["title"]):
+        return False  # زلزله‌های کوچک محلی و صفحه‌های قیمت/ترکیب صندوق ارزش خبری ندارند
     if it.get("kind") == "geo":
         return _has(blob, feeds.GEO_WORDS)
     if not (_mining_hit(blob) if it.get("general") else _has(blob, feeds.KEYWORDS)):
@@ -199,6 +201,41 @@ def saturated(title, recent_titles, limit=2):
         return False
     hits = sum(1 for o in recent_titles if len(n & names(o)) >= 2)
     return hits >= limit
+
+
+FA_STOP = set("""و در به از که این آن با برای را تا بر یک های ها می شد شده شود است اند کرد کند کرده دارد خواهد سال پس پیش روی میان درباره خود نیز یا اما هم بین بیش کمتر بیشتر جدید تازه گزارش اعلام""".split())
+
+
+def fa_words(t):
+    t = re.sub(r"[«»:؛،,.!؟?()\[\]\"']", " ", t or "").replace("\u200c", "")
+    return {w for w in t.split() if len(w) > 2 and w not in FA_STOP and not w.startswith("می")}
+
+
+def _marks(t):
+    t = (t or "").translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٫٬", "0123456789.,"))
+    return set(re.findall(r"\d[\d,.]*", t)) | {x.lower() for x in re.findall(r"[A-Za-z][A-Za-z\-]+", t)}
+
+
+def same_story_fa(title, others):
+    """هم‌پوشانی تیترهای فارسی (حتی وقتی منبع‌ها به زبان‌های مختلف‌اند). برمی‌گرداند: اندیس خبر مشابه یا None."""
+    w = fa_words(title)
+    if len(w) < 3:
+        return None
+    for i, o in enumerate(others):
+        ow = fa_words(o)
+        inter = len(w & ow)
+        if not ow or inter < 3 or inter / min(len(w), len(ow)) < 0.6:
+            continue
+        # عددها و نام‌های لاتین (۴۲ کشته، UBS، ۶۲۵۰ دلار) اگر هر دو تیتر دارند باید مشترک باشند
+        n1, n2 = _marks(title), _marks(o)
+        if n1 and n2 and not (n1 & n2):
+            continue
+        return i
+    return None
+
+
+QUAKE_SMALL = re.compile(r"\b(?:magnitude|M)\s?-?([0-3]\.\d|4\.[0-4])\b|\b([0-3]\.\d|4\.[0-4])[- ]magnitude", re.I)
+JUNK_TITLE = re.compile(r"\bETF\b.*\b(holdings|composition)\b|\bstock (price|quote)\b|\bprice (and|&) (composition|holdings)\b", re.I)
 
 
 def clean_source(name, url):
@@ -415,6 +452,7 @@ def main():
         seen_desk.add(it["desk"])
     picked = first + rest
     added, per, n_analysis, n_geo = [], {}, 0, 0
+    merged_n = [0]
     per_feed = {}
     for it in picked:
         if len(added) >= MAX_NEW:
@@ -472,6 +510,19 @@ def main():
             art["desk"] = {"name": d["name"], "fa": d["fa"]}
         if art["id"] in seen_ids or art["src"]["url"] in seen_urls:
             continue
+        # همان ماجرا به زبان دیگر/از رسانهٔ دیگر: به‌جای خبر تازه، منبع به خبر قبلی اضافه می‌شود
+        since2 = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+        pool = added + [a for a in archive if (a.get("date") or "") >= since2]
+        j = same_story_fa(art.get("title", ""), [a.get("title", "") for a in pool])
+        if j is not None:
+            host = pool[j]
+            also = host.setdefault("also", [])
+            if art["src"]["url"] not in [x.get("url") for x in also] and art["src"]["url"] != host.get("src", {}).get("url"):
+                also.append({"name": art["src"].get("name") or src, "url": art["src"]["url"]})
+                merged_n[0] += 1
+            seen_urls.add(art["src"]["url"])
+            log(f"همان ماجرا → به «{host.get('title','')[:40]}» منبع اضافه شد")
+            continue
         seen_ids.add(art["id"]); seen_urls.add(art["src"]["url"])
         per[src] = per.get(src, 0) + 1
         per_feed[it["feed"]] = per_feed.get(it["feed"], 0) + 1
@@ -482,7 +533,7 @@ def main():
         added.append(art)
 
     if not added:
-        log("خبر تازهٔ سالمی نبود؛ آرشیو دست‌نخورده ماند.")
+        log("خبر تازهٔ سالمی نبود؛ آرشیو دست‌نخورده ماند." + (f" ({merged_n[0]} منبع به خبرهای قبلی افزوده شد)" if merged_n[0] else ""))
         save(archive)
         return
 

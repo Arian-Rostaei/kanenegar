@@ -161,7 +161,7 @@ function cardHTML(a,i){
       <h3 class="card-title">${esc(faNum(a.title))}</h3>
       <p class="card-lede">${esc(faNum(a.lede||""))}</p>
       <div class="card-foot">
-        <span class="src-badge"><i></i>${esc(a.src?a.src.name:"")}</span>
+        <span class="src-badge"><i></i>${esc(a.src?a.src.name:"")}${a.also&&a.also.length?` <b style="color:var(--am)">+${faNum(a.also.length)} منبع</b>`:""}</span>
         <span>${pdate(a.date)} <small class="gd" dir="ltr" style="opacity:.6;font-size:.85em">${gdate(a.date)}</small> · ${faNum(readMin(a))} دقیقه</span>
       </div>
     </div>
