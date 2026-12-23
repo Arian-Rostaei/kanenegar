@@ -106,8 +106,11 @@ SYS_ANALYSIS = (
     "هر جمله را کامل تمام کن. عدد یا واقعیت جدید اضافه نکن. فقط خودِ پاراگراف، بدون تیتر."
 )
 
-PREFER = ["gpt-oss-120b", "kimi-k2", "qwen3-32b", "llama-4-maverick",
+PREFER = ["gpt-oss-120b", "qwen3.8", "kimi-k2", "qwen3", "llama-4-maverick",
           "gpt-oss-20b", "llama-4-scout", "llama-3.3-70b"]
+# مدل‌هایی که چت متنی نیستند
+NON_CHAT = ("whisper", "orpheus", "prompt-guard", "safeguard", "tts", "guard", "compound")
+_MODELS_CACHE = {}
 
 COMMENT_RE = re.compile(
     r"(^\s*\d*\s*(comments?|discussion|replies|reply|like|likes|share|subscribe)\b"
@@ -146,11 +149,14 @@ def _live(base, key):
 
 
 def _models(base, key):
-    live = _live(base, key)
+    if base in _MODELS_CACHE:
+        return _MODELS_CACHE[base]
+    live = [m for m in _live(base, key) if not any(n in m.lower() for n in NON_CHAT)]
     out = []
     forced = os.environ.get("AGENT_LLM_MODEL", "").strip()
     if forced and forced.lower() != "auto":
-        out += [m.strip() for m in forced.split(",") if m.strip()]
+        # مدل از رده‌خارج‌شده (۴۰۴) را امتحان نکن
+        out += [m.strip() for m in forced.split(",") if m.strip() and m.strip() in live]
     for kw in PREFER:
         for m in live:
             if kw in m and m not in out:
@@ -158,6 +164,8 @@ def _models(base, key):
     for m in live:
         if m not in out:
             out.append(m)
+    print("  [llm] مدل‌ها به ترتیب:", ", ".join(out[:5]))
+    _MODELS_CACHE[base] = out
     return out
 
 
@@ -211,8 +219,15 @@ def _call(system, user, max_tokens=4000, temperature=0.15):
                     detail = e.read().decode()[:180]
                 except Exception:
                     pass
+                if e.code == 429 and attempt >= 1:
+                    # سهمیهٔ این مدل پر است؛ سراغ مدل بعدی برو (هر مدل سهمیهٔ جدا دارد)
+                    print(f"  [llm] {model} سهمیه پر (429)؛ مدل بعدی")
+                    break
                 if e.code == 429 or e.code >= 500:
-                    wait = 6 * (attempt + 1)
+                    try:
+                        wait = min(20, int(float(e.headers.get("retry-after", "0")))) or 6 * (attempt + 1)
+                    except Exception:
+                        wait = 6 * (attempt + 1)
                     print(f"  [llm] {model} شلوغ ({e.code})؛ {wait}s صبر")
                     time.sleep(wait)
                     continue
