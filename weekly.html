@@ -169,19 +169,20 @@ footer a:hover{color:var(--copper)}
   var issues = window.KN_WEEKLY || [];
   var colors = {mining:'var(--copper)', market:'var(--gold)', science:'var(--azurite)'};
   var fa = function(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});};
-  var fdate = function(s){try{return new Date(s+'T12:00:00Z').toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'});}catch(e){return s;}};
+  var fdate = function(s){try{return new Date(s+'T12:00:00Z').toLocaleDateString('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'});}catch(e){return s;}};
+  var gdate = function(s){try{return new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return s;}};
   var esc = function(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;};
   var box = document.getElementById('wk'), sel = document.getElementById('wk-sel');
   if(!issues.length){box.innerHTML='<div class="wk-empty">نخستین شمارهٔ هفته‌نامه جمعه منتشر می‌شود.</div>';return;}
   function show(i){
     var x = issues[i];
-    var h = '<section class="wk-hero"><h1>هفته‌نامهٔ کانه‌نگار · شمارهٔ '+fa(x.no)+'</h1>'+
-      '<div class="meta">'+fdate(x.from)+' تا '+fdate(x.date)+' · از میان '+fa(x.count)+' خبر</div>'+
+    var h = '<section class="wk-hero"><h1>هفته‌نامه '+fdate(x.date)+'</h1>'+
+      '<div class="meta">شمارهٔ '+fa(x.no)+' · '+fdate(x.from)+' تا '+fdate(x.date)+' · از میان '+fa(x.count)+' خبر <span dir="ltr" style="opacity:.6">('+gdate(x.date)+')</span></div>'+
       '<p>'+esc(x.intro)+'</p></section>';
     (x.sections||[]).forEach(function(s){
       h += '<section class="wk-sec"><h2><i style="background:'+(colors[s.key]||'var(--teal)')+'"></i>'+esc(s.name)+'</h2>';
       s.items.forEach(function(it){
-        h += '<a class="wk-it" href="article.html?id='+encodeURIComponent(it.id)+'"><b>'+esc(it.title)+'</b><span>'+esc(it.text)+'</span><small>'+esc(it.source)+' · '+fdate(it.date)+'</small></a>';
+        h += '<a class="wk-it" href="article.html?id='+encodeURIComponent(it.id)+'"><b>'+esc(it.title)+'</b><span>'+esc(it.text)+'</span><small>'+esc(it.source)+' · '+fdate(it.date)+' <span dir="ltr">('+gdate(it.date)+')</span></small></a>';
       });
       h += '</section>';
     });
@@ -190,7 +191,7 @@ footer a:hover{color:var(--copper)}
     if(history.replaceState) history.replaceState(null,'','?no='+x.no);
   }
   issues.slice(0,12).forEach(function(x,i){
-    var b=document.createElement('button');b.textContent='شمارهٔ '+fa(x.no);b.onclick=function(){show(i);};sel.appendChild(b);
+    var b=document.createElement('button');b.textContent=fdate(x.date);b.onclick=function(){show(i);};sel.appendChild(b);
   });
   var q = new URLSearchParams(location.search).get('no'), start = 0;
   issues.forEach(function(x,i){if(String(x.no)===q) start=i;});

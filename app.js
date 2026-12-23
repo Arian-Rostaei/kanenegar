@@ -14,9 +14,11 @@ function faNum(v){
   return out;
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-const dateFmt=new Intl.DateTimeFormat("fa-IR",{year:"numeric",month:"long",day:"numeric"});
-const dateShort=new Intl.DateTimeFormat("fa-IR",{month:"long",day:"numeric"});
+const dateFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"});
+const dateShort=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{month:"long",day:"numeric"});
 function pdate(iso){try{return dateFmt.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
+const gFmt=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"});
+function gdate(iso){try{return gFmt.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
 function pdateShort(iso){try{return dateShort.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
 function wordCount(a){if(typeof a.wc==="number")return a.wc;return (a.body||[]).reduce((n,b)=>n+((b&&b.x)?b.x.split(/\s+/).length:0),0)+(a.lede?a.lede.split(/\s+/).length:0);}
 function readMin(a){return Math.max(2,Math.round(wordCount(a)/180));}
@@ -155,7 +157,7 @@ function cardHTML(a,i){
       <p class="card-lede">${esc(faNum(a.lede||""))}</p>
       <div class="card-foot">
         <span class="src-badge"><i></i>${esc(a.src?a.src.name:"")}</span>
-        <span>${pdateShort(a.date)} · ${faNum(readMin(a))} دقیقه</span>
+        <span>${pdate(a.date)} <small class="gd" dir="ltr" style="opacity:.6;font-size:.85em">${gdate(a.date)}</small> · ${faNum(readMin(a))} دقیقه</span>
       </div>
     </div>
   </article>`;
@@ -211,7 +213,7 @@ function renderHero(){
     return `<article class="side-card" data-open="${a.id}" style="--sc:${c}" tabindex="0" role="button">
       <span class="eyebrow" style="color:${c}">${esc((CATS[a.cat]||{fa:"خبر"}).fa)}</span>
       <h3>${esc(faNum(a.title))}</h3>
-      <div class="meta-row"><span>${esc(a.src?a.src.name:"")}</span><span class="dot"></span><span>${pdateShort(a.date)}</span></div>
+      <div class="meta-row"><span>${esc(a.src?a.src.name:"")}</span><span class="dot"></span><span>${pdate(a.date)} <small dir="ltr" style="opacity:.6;font-size:.85em">${gdate(a.date)}</small></span></div>
     </article>`;}).join("");
   const srcCount=new Set(ARTICLES.map(a=>a.src?a.src.name:"")).size;
   const stats=[

@@ -212,7 +212,7 @@ window.CATS = {
     var src=art.src||{};
     var col=catColor(art.cat);
     var rt=readTime(art);
-    var dateStr=art.date?new Date(art.date).toLocaleDateString(L==="fa"?"fa-IR":"en-US",{year:"numeric",month:"long",day:"numeric"}):"";
+    var dateStr=art.date?new Date(art.date+"T12:00:00").toLocaleDateString(L==="fa"?"fa-IR-u-ca-persian":"en-US",{year:"numeric",month:"long",day:"numeric"})+(L==="fa"?" ("+new Date(art.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+")":""):"";
     var idx=ARTICLES.indexOf(art);
     var prev=ARTICLES[idx+1], next=ARTICLES[idx-1];
     var related=ARTICLES.filter(function(a){return a!==art&&a.cat===art.cat;}).slice(0,3);
