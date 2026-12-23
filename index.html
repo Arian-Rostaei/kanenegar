@@ -394,6 +394,11 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:34px 0 22px;m
 </style>
 <link rel="alternate" type="application/rss+xml" title="کانه‌نگار" href="feed.xml">
 <link rel="canonical" href="https://arian-rostaei.github.io/kanenegar/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E1420">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
 
@@ -735,6 +740,14 @@ window.ARTICLES = ARTICLES;
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
   else boot();
 })();
+</script>
+<button id="installApp" style="display:none;position:fixed;bottom:18px;left:18px;z-index:60;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1px solid rgba(242,179,61,.5);background:#0E1420;color:#F2B33D;font:700 .85rem Vazirmatn,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)">⬇︎ نصب اپ کانه‌نگار</button>
+<script>
+(function(){var ev=null,b=document.getElementById("installApp");
+if(localStorage.getItem("kn-install-hide"))return;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.style.display="inline-flex";});
+b.addEventListener("click",function(){if(!ev)return;ev.prompt();ev.userChoice.finally(function(){b.style.display="none";localStorage.setItem("kn-install-hide","1");ev=null;});});
+window.addEventListener("appinstalled",function(){b.style.display="none";});})();
 </script>
 </body>
 </html>

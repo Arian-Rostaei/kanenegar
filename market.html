@@ -253,6 +253,11 @@ tbody tr:last-child td{border-bottom:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}.ticker-track{animation:none}.card{opacity:1;transform:none}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E1420">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body data-theme="ore">
 <div class="bg-aurora"></div><div class="bg-grain"></div><canvas id="dust"></canvas>
