@@ -2,9 +2,8 @@ name: daily-news
 
 on:
   schedule:
-    - cron: "30 6 * * *"
-    - cron: "30 12 * * *"
-    - cron: "30 18 * * *"
+    # هر ۳ ساعت (به وقت تهران: ۱، ۴، ۷، ۱۰، ۱۳، ۱۶، ۱۹، ۲۲)
+    - cron: "30 0-21/3 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -35,7 +34,9 @@ jobs:
           AGENT_LLM_API_KEY: ${{ secrets.AGENT_LLM_API_KEY }}
           AGENT_LLM_BASE_URL: ${{ vars.AGENT_LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}
           AGENT_LLM_MODEL: ${{ vars.AGENT_LLM_MODEL || 'moonshotai/kimi-k2-instruct' }}
-          AGENT_MAX_NEW: ${{ vars.AGENT_MAX_NEW || '12' }}
+          AGENT_MAX_NEW: '6'
+          AGENT_MAX_ANALYSIS: '2'
+          AGENT_MAX_GEO: '2'
         run: python3 agent/pipeline.py
 
       - name: کامیت آرشیو
