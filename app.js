@@ -16,7 +16,7 @@ function faNum(v){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 const dateFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"});
 const dateShort=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{month:"long",day:"numeric"});
-const DESKS={copper:["آذر","مس"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
+const DESKS={stocks:["آذر","سهام معدنی ایران و آمریکا"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","مس، آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
 function byline(a){const d=DESKS[a.cat];return d?`✍︎ ${d[0]} · میز هوشمند ${d[1]}`:"";}
 function pdate(iso){try{return dateFmt.format(new Date(iso+"T12:00:00"));}catch(e){return iso;}}
 const gFmt=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"});

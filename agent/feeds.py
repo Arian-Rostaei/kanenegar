@@ -68,6 +68,12 @@ FEEDS = [
      "url": GN + "(%22iron+ore%22+OR+steel+OR+aluminium+OR+aluminum+OR+zinc+OR+nickel)+(price+OR+output+OR+demand+OR+China)+when:2d"},
 
 
+    # --- میز سهام معدنی ایران و آمریکا (آذر) ---
+    {"name": "بورس‌نیوز", "type": "rss", "kind": "news", "region": True, "feed_cap": 2, "prio": 1.4,
+     "desk": "stocks", "fa": True, "url": "https://www.boursenews.ir/fa/rss/allnews"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 1.4, "desk": "stocks",
+     "url": GN + "(%22Freeport-McMoRan%22+OR+Newmont+OR+%22Southern+Copper%22+OR+Alcoa+OR+%22Cleveland-Cliffs%22+OR+%22MP+Materials%22+OR+Albemarle+OR+%22Barrick+Mining%22)+(stock+OR+shares)+when:2d"},
+
     # --- میزهای تخصصی (برای اینکه هر بخش خبر داشته باشد) ---
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 2.2,
      "url": GN + "(%22rare+earth%22+OR+tungsten+OR+antimony+OR+gallium+OR+germanium)+when:3d"},

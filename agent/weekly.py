@@ -24,7 +24,7 @@ PER_SECTION = 3  # کوتاه بماند: حداکثر ۹ خبر در هر شم�
 
 SECTIONS = [
     ("mining", "معدن و فلزات", {"copper", "precious", "battery", "rare", "iron", "industry", "politics", "defense"}),
-    ("market", "بازار و اقتصاد", {"market", "analysis"}),
+    ("market", "بازار، سهام و اقتصاد", {"market", "analysis", "stocks"}),
     ("science", "علم و زمین‌شناسی", {"geo"}),
 ]
 

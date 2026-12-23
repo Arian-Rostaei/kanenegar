@@ -9,7 +9,7 @@ import urllib.request
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 
-CATS = ["copper", "precious", "battery", "rare", "iron", "geo", "market",
+CATS = ["stocks", "precious", "battery", "rare", "iron", "geo", "market",
         "industry", "politics", "defense", "analysis"]
 
 GLOSSARY = [
@@ -96,7 +96,7 @@ SYS_SUMMARY = (
 SYS_META = (
     "تو دبیر خبر فارسی هستی. فقط یک JSON کوچک و معتبر بساز با کلیدهای: "
     'title (تیتر فارسی، حداکثر ۱۲ کلمه)، lede (چکیدهٔ فارسی یک‌خطی)، '
-    'category (یکی از: ' + "|".join(CATS) + ')، tags (۳ تا ۶ برچسب فارسی)، '
+    'category (یکی از: ' + "|".join(CATS) + '؛ مس و سنگ‌آهن و فولاد = iron، خبر سهام و شرکت‌های معدنی بورس = stocks)، tags (۳ تا ۶ برچسب فارسی)، '
     'highlights (دقیقاً سه جملهٔ فارسیِ متفاوت). همهٔ مقادیر فارسی. متن خارج از JSON ننویس.'
 )
 
@@ -566,6 +566,8 @@ def translate_article(title, text, source_name, url, full=False):
         meta["lede"] = hl[0] if hl else ""
 
     cat = meta.get("category")
+    if cat == "copper":  # مس از دی ۱۴۰۵ جزو میز مس، آهن و فولاد است
+        cat = "iron"
     if cat not in CATS:
         cat = "market"
     print(f"  [llm] ✅ پذیرفته: {len(prose)} پاراگراف، پوشش {int(out_chars/max(1,len(text))*100)}٪")

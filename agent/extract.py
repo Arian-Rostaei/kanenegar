@@ -1,3 +1,4 @@
+import html
 """استخراج بدنهٔ مقاله؛ نظرات/مرتبط/تبلیغ با الگوی سرخط و فیلتر ظرف حذف می‌شوند."""
 import base64
 import json
@@ -35,6 +36,8 @@ CUT_SUB = ["leave a reply", "leave a comment", "post a comment", "add a comment"
 
 
 def fetch(url, timeout=30):
+    # نشانی‌های فارسی (مثل بورس‌نیوز) باید درصد-کدگذاری شوند
+    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         raw = r.read()
@@ -207,6 +210,10 @@ def extract_text(url, limit=60000):
         txt = _cut(p.text())
         if len(txt) > 700:
             return txt[:limit]
+    paras = [html.unescape(re.sub(r"<[^>]+>", " ", x)).strip() for x in re.findall(r"<p[^>]*>(.*?)</p>", page, re.S)]
+    paras = [re.sub(r"\s+", " ", x) for x in paras if len(x) > 60]
+    if sum(len(x) for x in paras) > 600:
+        return _cut("\n\n".join(paras))[:limit]
     m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:description|description)["\']'
                   r'[^>]+content=["\']([^"\']+)', page, re.I)
     return (m.group(1) if m else "")[:limit]

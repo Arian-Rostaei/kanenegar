@@ -143,11 +143,11 @@ footer a{color:var(--az);font-weight:700}
 <script src="data/articles-index.js"></script>
 <script>
 window.CATS = {
-  copper:{fa:"مس",en:"Copper",c:"#E08D4F"},
+  stocks:{fa:"سهام معدنی ایران و آمریکا",en:"Iran & US Mining Stocks",c:"#22D3EE"},
   precious:{fa:"فلزات گرانبها",en:"Precious Metals",c:"#F5C84C"},
   battery:{fa:"فلزات باتری",en:"Battery Metals",c:"#3ECF8E"},
   rare:{fa:"عناصر خاکی کمیاب",en:"Rare Earths",c:"#A78BFA"},
-  iron:{fa:"سنگ‌آهن و فولاد",en:"Iron & Steel",c:"#57A6FF"},
+  iron:{fa:"مس، آهن و فولاد",en:"Copper, Iron & Steel",c:"#E08D4F"},
   geo:{fa:"اکتشاف و زمین‌شناسی",en:"Exploration & Geology",c:"#2DD4BF"},
   market:{fa:"بازار و فناوری",en:"Market & Tech",c:"#F472B6"},
   industry:{fa:"فلزات در صنعت",en:"Metals in Industry",c:"#57A6FF"},
@@ -176,7 +176,7 @@ window.CATS = {
   function faNum(v){ return String(v).replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];}); }
   function num(v){ return lang()==="fa" ? faNum(v) : String(v); }
   function catLabel(c){ var cat=CATS[c]; if(!cat) return c; return lang()==="en" ? (cat.en||cat.fa) : cat.fa; }
-  var DESKS={copper:["آذر","مس"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
+  var DESKS={stocks:["آذر","سهام معدنی ایران و آمریکا"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","مس، آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
   function catColor(c){ return (CATS[c]&&CATS[c].c) || "#E08D4F"; }
   function field(a,key){ if(lang()==="en" && a.en && a.en[key]!=null && a.en[key]!=="") return a.en[key]; return a[key]; }
   function bodyBlocks(a){ if(lang()==="en" && a.en && Array.isArray(a.en.body) && a.en.body.length) return a.en.body; return a.body||[]; }

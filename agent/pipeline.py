@@ -98,6 +98,7 @@ def fetch_feed(feed):
                       "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE),
                       "general": feed.get("name") in GENERAL_FEEDS or bool(feed.get("region")),
                       "region": bool(feed.get("region")), "feed": feed["url"],
+                      "desk_hint": feed.get("desk"), "fa": bool(feed.get("fa")),
                       "feed_cap": feed.get("feed_cap", 1), "prio": feed.get("prio", 2)})
     return items
 
@@ -130,7 +131,12 @@ def _mining_hit(blob):
     return len(hits) >= 2 and bool(hits - {"deposit", "drill", "underground", "vale"})
 
 
+FA_STOCK = re.compile(r"(?<![\u0600-\u06FF])(?:فملی|فولاد|کچاد|کگل|کگهر|فخوز|ومعادن|فزر|فسرب|فباهنر|کروی|تکنار|کاما|کنور|کبافق|کدما|فارس|سهام معدنی|معدنی‌ها|کانه|فلزات اساسی|فلزات گرانبها|سنگ‌آهن|سنگ آهن|مس سرچشمه)(?![\u0600-\u06FF])")
+
+
 def relevant(it):
+    if it.get("fa"):
+        return bool(FA_STOCK.search(it["title"]))
     blob = (it["title"] + " " + it["summary"]).lower()
     if _has(it["title"].lower(), feeds.NEG_WORDS):
         return False
@@ -402,7 +408,7 @@ def main():
     picked.sort(key=lambda x: (x.get("rnd", 0), {"analysis": 0, "geo": 1}.get(x["kind"], x.get("prio", 2) if x.get("region") else (3 if x["source"] == "MINING.COM" else 4))))
     # میزها: اول از هر میز تخصصی یک خبر، بعد بقیه
     for it in picked:
-        it["desk"] = "analysis" if it["kind"] == "analysis" else ("geo" if it["kind"] == "geo" else desks.guess(it["title"], it.get("summary", "")))
+        it["desk"] = it.get("desk_hint") or ("analysis" if it["kind"] == "analysis" else ("geo" if it["kind"] == "geo" else desks.guess(it["title"], it.get("summary", ""))))
     first, rest, seen_desk = [], [], set()
     for it in picked:
         (rest if it["desk"] in seen_desk else first).append(it)
@@ -455,6 +461,8 @@ def main():
         if not fa:
             continue
         art = build(it, fa, real)
+        if it.get("desk_hint") == "stocks":
+            art["cat"] = "stocks"
         if it["kind"] == "analysis" and art["cat"] in ("market", "industry", "precious", "copper"):
             art["cat"] = "analysis"
         if it["kind"] == "geo" and art["cat"] in ("market", "industry", "politics"):
