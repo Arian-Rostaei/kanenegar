@@ -119,3 +119,22 @@ jobs:
           git add -A
           git commit -qm "deploy $(date -u +%F-%H%M)"
           git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: ارسال خبرهای تازه به کانال تلگرام
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 agent/telegram.py
+          if [ -f data/telegram-posted.json ]; then
+            git add data/telegram-posted.json
+            if ! git diff --cached --quiet; then
+              git commit -m "telegram: posted ids"
+              for i in 1 2 3 4; do
+                if git push; then break; fi
+                git pull --rebase origin main || git rebase --abort || true
+                sleep 6
+              done
+            fi
+          fi
