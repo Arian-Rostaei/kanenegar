@@ -24,7 +24,19 @@ def load_articles():
 def fmt(a):
     e = html.escape
     lines = [f"<b>{e(a.get('title',''))}</b>"]
-    if a.get("lede"): lines += ["", e(a["lede"])]
+    if a.get("lede"): lines += ["", f"<i>{e(a['lede'])}</i>"]
+    # دو-سه بند اول متن، تا حدود ۷۰۰ نویسه، تا خبر بدون رفتن به سایت هم فهمیده شود
+    paras, total = [], 0
+    for b in a.get("body") or []:
+        if (b.get("t") or b.get("type")) != "p": continue
+        x = (b.get("x") or "").strip()
+        if not x or x == a.get("lede"): continue
+        if paras and total + len(x) > 700: break
+        paras.append(e(x)); total += len(x)
+        if len(paras) >= 3: break
+    if paras: lines += [""] + ["\n\n".join(paras)]
+    hl = [h for h in (a.get("highlights") or []) if h][:3]
+    if hl: lines += ["", "📌 <b>نکات کلیدی</b>"] + ["• " + e(h) for h in hl]
     desk = a.get("desk") or {}
     if not desk.get("name"):
         try:
@@ -40,7 +52,7 @@ def fmt(a):
     if src: meta.append("منبع: " + e(src))
     if meta: lines += ["", " | ".join(meta)]
     url = SITE + "article.html?id=" + urllib.parse.quote(a.get("id", ""))
-    lines += ["", f'<a href="{url}">📖 ادامهٔ خبر در کانه‌نگار</a>']
+    lines += ["", f'🔗 <a href="{url}">مشاهدهٔ خبر در سایت</a>']
     tags = ["#" + str(t).strip().replace(" ", "_").replace("\u200c", "_") for t in (a.get("tags") or [])[:3] if str(t).strip()]
     if tags: lines += ["", " ".join(tags)]
     return "\n".join(lines)[:4000]
