@@ -71,7 +71,7 @@ main{padding-top:82px;max-width:1100px;margin:0 auto;padding-inline:22px;padding
 .prose blockquote{margin:26px 0;padding:18px 22px;border-inline-start:3px solid var(--cc,var(--cu));background:linear-gradient(120deg,color-mix(in srgb,var(--cc,var(--cu)) 9%,transparent),transparent);border-radius:0 14px 14px 0;font-size:1.02rem;line-height:2.1;color:var(--tx)}
 .prose blockquote footer{margin-top:10px;font-size:.78rem;color:var(--mu)}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0}
-.tag{font-size:.74rem;color:var(--mu);background:var(--sf);border:1px solid var(--ln);padding:6px 13px;border-radius:999px}
+.tag{text-decoration:none;cursor:pointer;font-size:.74rem;color:var(--mu);background:var(--sf);border:1px solid var(--ln);padding:6px 13px;border-radius:999px}
 .source-card{background:var(--sf);border:1px solid var(--ln2);border-radius:var(--rd);padding:22px;margin:24px 0}
 .source-card .lbl{font-size:.72rem;color:var(--fa);font-weight:700;letter-spacing:.05em;margin-bottom:9px}
 .source-card h4{font-size:1rem;font-weight:700;margin-bottom:5px}
@@ -233,7 +233,7 @@ window.CATS = {
     }
     html+='<div class="prose" style="--cc:'+col+'">'+renderBody(blocks)+'</div>';
     if(art.mode==="summary"){ html+='<p class="copy-note" style="margin:18px 0 0;padding:12px 14px;border:1px solid #ffffff1f;border-radius:12px;color:#9AA3B2;font-size:.85rem;line-height:1.9">'+esc(("این مطلب خلاصه و بازنویسی فارسی کانه‌نگار از گزارش "+(src.name||art.source||"منبع")+" است و بخش «چشم‌انداز و تحلیل» نوشتهٔ خود کانه‌نگار است. حق نشر متن اصلی متعلق به ناشر آن است؛ برای متن کامل به منبع اصلی مراجعه کنید."))+'</p>'; }
-    if(tags.length){ html+='<div class="tags">'; tags.forEach(function(tg){ html+='<span class="tag">#'+esc(tg)+'</span>'; }); html+='</div>'; }
+    if(tags.length){ html+='<div class="tags">'; tags.forEach(function(tg){ html+='<a class="tag" href="index.html?tag='+encodeURIComponent(tg)+'#feed">#'+esc(tg)+'</a>'; }); html+='</div>'; }
     html+='<div class="reader-links"><a class="reader-link gold" href="market.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg><div><b>'+esc(t("readerMarketT"))+'</b><span>'+esc(t("readerMarketD"))+'</span></div></a><a class="reader-link blue" href="stocks.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><div><b>'+esc(t("readerStocksT"))+'</b><span>'+esc(t("readerStocksD"))+'</span></div></a></div>';
     if(src.name||src.url){ html+='<div class="source-card"><div class="lbl">'+esc(t("source"))+'</div><h4>'+esc(src.name||art.source||"")+'</h4>'+(src.orig?'<div class="orig">'+esc(src.orig)+'</div>':'')+(src.url?'<a class="btn btn-ghost" href="'+esc(src.url)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'+esc(t("openOriginal"))+'</a>':'')+'</div>'; }
     html+='<div class="agent-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7Z"/><path d="m9 12 2 2 4-4"/></svg><span>'+esc(t("agentNote"))+'</span></div>';

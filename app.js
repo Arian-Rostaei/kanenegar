@@ -104,7 +104,7 @@ function makeArt(a,uid){
 }
 
 /* ================= STATE ================= */
-const state={q:"",cat:"all",sort:"new",savedOnly:false,layout:"grid",limit:15};
+const state={q:"",cat:"all",sort:"new",savedOnly:false,layout:"grid",limit:15,tag:""};
 const STEP=15;
 let saved=new Set();
 try{saved=new Set(JSON.parse(localStorage.getItem("kanenegar-saved")||"[]"));}catch(e){saved=new Set();}
@@ -140,6 +140,7 @@ function toggleSave(id,withUndo=true){
 function filtered(){
   let list=[...ARTICLES];
   if(state.cat!=="all")list=list.filter(a=>a.cat===state.cat);
+  if(state.tag)list=list.filter(a=>(a.tags||[]).includes(state.tag));
   if(state.savedOnly)list=list.filter(a=>saved.has(a.id));
   if(state.q.trim()){const q=state.q.trim().toLowerCase();
     list=list.filter(a=>{const hay=(a.title+" "+a.lede+" "+(a.tags||[]).join(" ")+" "+(a.src?a.src.name:"")+" "+(a.src?a.src.orig:"")+" "+(a.body||[]).map(b=>b.x).join(" ")).toLowerCase();return hay.includes(q);});}
@@ -189,6 +190,8 @@ function renderFeed(more){
   let dh=$("#deskHead");
   if(!dh){dh=document.createElement("div");dh.id="deskHead";grid.parentNode.insertBefore(dh,grid);}
   const dk=state.cat!=="all"&&DESKS[state.cat];
+  if(state.tag){dh.style.display="flex";dh.innerHTML=`<span>#</span><div><b>${esc(faNum(state.tag))}</b><small>همهٔ ${faNum(list.length)} خبر با این برچسب</small></div><button class="btn btn-ghost" id="deskAll">همهٔ خبرها</button>`;
+    $("#deskAll").onclick=()=>{state.tag="";state.cat="all";renderChips();renderFeed();history.replaceState(null,"",location.pathname+"#feed");};return;}
   dh.style.display=dk?"flex":"none";
   if(dk)dh.innerHTML=`<span>✍︎</span><div><b>${esc(dk[0])}</b> · میز هوشمند ${esc(dk[1])}<small>همهٔ ${faNum(list.length)} خبری که ${esc(dk[0])} منتشر کرده</small></div><button class="btn btn-ghost" id="deskAll">همهٔ میزها</button>`;
   const da=$("#deskAll");if(da)da.onclick=()=>{state.cat="all";renderChips();renderFeed();history.replaceState(null,"",location.pathname+"#feed");};
@@ -323,7 +326,7 @@ function openArticle(id,push=true){
   $("#readerMeta").innerHTML=`<span>${esc(a.src?a.src.name:"")}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${esc(byline(a))}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${pdate(a.date)}</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${faNum(readMin(a))} دقیقه مطالعه</span><span class="dot" style="width:3px;height:3px;border-radius:50%;background:var(--faint)"></span><span>${faNum(wordCount(a))} واژه</span>`;
   $("#readerFacts").innerHTML=(a.facts||[]).map(f=>`<div class="fact"><b>${esc(faNum(f[0]))}</b><span>${esc(faNum(f[1]))}</span></div>`).join("");
   $("#readerProse").innerHTML=bodyHTML(a);
-  $("#readerTags").innerHTML=(a.tags||[]).map(t=>`<span class="tag">#${esc(faNum(t))}</span>`).join("");
+  $("#readerTags").innerHTML=(a.tags||[]).map(t=>`<a class="tag" href="index.html?tag=${encodeURIComponent(t)}#feed" data-tag="${esc(t)}">#${esc(faNum(t))}</a>`).join("");
   $("#readerSource").innerHTML=a.src?`<div class="lbl">منبع اصلی خبر</div><h4>${esc(a.src.name)}</h4><div class="orig">${esc(a.src.orig||"")}</div>${a.src.url?`<a class="btn btn-primary" href="${esc(a.src.url)}" target="_blank" rel="noopener noreferrer">مطالعهٔ متن اصلی در منبع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v6H5V6h6"/></svg></a>`:""}`:"";
   const idx=sortedAll.findIndex(x=>x.id===id);const prev=sortedAll[idx+1], next=sortedAll[idx-1];
   $("#readerNav").innerHTML=`<button data-open="${next?next.id:""}" ${next?"":"disabled"}><span class="dir">← مقالهٔ جدیدتر</span><span class="t">${next?esc(faNum(next.title)):"در ابتدای آرشیو هستید"}</span></button>
@@ -361,7 +364,8 @@ function exportArchive(){
 }
 
 /* ================= PARTICLES ================= */
-function openDesk(cat){state.cat=cat;state.q="";const si=$("#searchInput");if(si)si.value="";renderChips();renderFeed();history.replaceState(null,"","?desk="+cat+"#feed");$("#feed").scrollIntoView({behavior:"smooth"});}
+function openTag(t){if(typeof closeReader==="function")try{closeReader(true);}catch(_){}state.tag=t;state.cat="all";state.q="";const si=$("#searchInput");if(si)si.value="";renderChips();renderFeed();history.replaceState(null,"","?tag="+encodeURIComponent(t)+"#feed");$("#feed").scrollIntoView({behavior:"smooth"});}
+function openDesk(cat){state.tag="";state.cat=cat;state.q="";const si=$("#searchInput");if(si)si.value="";renderChips();renderFeed();history.replaceState(null,"","?desk="+cat+"#feed");$("#feed").scrollIntoView({behavior:"smooth"});}
 function initDust(){
   const cv=$("#dust");if(!cv)return;const ctx=cv.getContext("2d");if(!ctx)return;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -408,10 +412,11 @@ function animateCounters(){
 
 /* ================= EVENTS / INIT ================= */
 function init(){
-  const qd=new URLSearchParams(location.search).get("desk");if(qd&&CATS[qd])state.cat=qd;
-  renderHero();renderTicker();renderChips();renderFeed();if(qd&&CATS[qd])setTimeout(()=>$("#feed").scrollIntoView(),60);renderSources();renderMarket();
+  const qp=new URLSearchParams(location.search),qd=qp.get("desk"),qt=qp.get("tag");if(qd&&CATS[qd])state.cat=qd;if(qt)state.tag=qt;
+  renderHero();renderTicker();renderChips();renderFeed();if((qd&&CATS[qd])||qt)setTimeout(()=>$("#feed").scrollIntoView(),60);renderSources();renderMarket();
   initDust();initScroll();updateSavedUI();
   document.addEventListener("click",e=>{
+    const tg=e.target.closest("a.tag[data-tag]");if(tg){e.preventDefault();e.stopPropagation();openTag(tg.dataset.tag);return;}
     const by=e.target.closest("a.byline[data-desk]");if(by){e.preventDefault();e.stopPropagation();openDesk(by.dataset.desk);return;}
     const save=e.target.closest(".save-btn");if(save){e.stopPropagation();toggleSave(save.dataset.id);return;}
     const open=e.target.closest("[data-open]");if(open&&open.dataset.open){openArticle(open.dataset.open);return;}
@@ -429,7 +434,7 @@ function init(){
   $("#savedToggle").addEventListener("click",()=>{state.savedOnly=!state.savedOnly;$("#savedToggle").classList.toggle("on",state.savedOnly);$("#savedToggle").setAttribute("aria-pressed",state.savedOnly);renderFeed();});
   $("#gridBtn").addEventListener("click",()=>{state.layout="grid";$("#gridBtn").classList.add("on");$("#listBtn").classList.remove("on");renderFeed();});
   $("#listBtn").addEventListener("click",()=>{state.layout="list";$("#listBtn").classList.add("on");$("#gridBtn").classList.remove("on");renderFeed();});
-  $("#catChips").addEventListener("click",e=>{const c=e.target.closest(".cat-chip");if(!c)return;state.cat=c.dataset.cat;renderChips();renderFeed();});
+  $("#catChips").addEventListener("click",e=>{const c=e.target.closest(".cat-chip");if(!c)return;state.tag="";state.cat=c.dataset.cat;renderChips();renderFeed();});
   $("#searchJump").addEventListener("click",()=>{$("#feed").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#searchInput").focus(),450);});
   $("#savedJump").addEventListener("click",()=>{state.savedOnly=true;$("#savedToggle").classList.add("on");$("#savedToggle").setAttribute("aria-pressed","true");renderFeed();$("#feed").scrollIntoView({behavior:"smooth"});});
   $("#exportBtn").addEventListener("click",exportArchive);
