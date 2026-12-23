@@ -86,7 +86,8 @@ def fetch_feed(feed):
                       "summary": desc.strip()[:900], "source": source,
                       "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE),
                       "general": feed.get("name") in GENERAL_FEEDS,
-                      "region": bool(feed.get("region")), "feed": feed["url"]})
+                      "region": bool(feed.get("region")), "feed": feed["url"],
+                      "feed_cap": feed.get("feed_cap", 1), "prio": feed.get("prio", 2)})
     return items
 
 
@@ -384,7 +385,7 @@ def main():
 
     picked = pick_round_robin(cands, used_today)
     # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
-    picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], 2 if x.get("region") else (3 if x["source"] == "MINING.COM" else 4)))
+    picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], x.get("prio", 2) if x.get("region") else (3 if x["source"] == "MINING.COM" else 4)))
     added, per, n_analysis, n_geo = [], {}, 0, 0
     per_feed = {}
     for it in picked:
@@ -394,7 +395,7 @@ def main():
             continue
         if it["kind"] == "geo" and n_geo >= MAX_GEO:
             continue
-        if it.get("region") and per_feed.get(it["feed"], 0) >= 1:
+        if it.get("region") and per_feed.get(it["feed"], 0) >= it.get("feed_cap", 1):
             continue
         real = extract.resolve_url(it["link"])
         if not real:

@@ -53,10 +53,15 @@ FEEDS = [
      "url": GN + "(lithium+OR+graphite+OR+cobalt)+(battery+OR+EV)+supply+when:3d"},
 
     # --- تنوع منطقه‌ای و موضوعی ---
-    {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 2,
      "url": GN + "(mining+OR+copper+OR+gold+OR+cobalt)+(Africa+OR+Congo+OR+Zambia+OR+Ghana+OR+Mali+OR+%22South+Africa%22)+when:3d"},
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
-     "url": GN + "(mining+OR+copper+OR+uranium+OR+%22rare+earth%22)+(Kazakhstan+OR+Uzbekistan+OR+Mongolia+OR+Saudi+OR+Turkey+OR+Iran+OR+Pakistan)+when:4d"},
+     "url": GN + "(mining+OR+copper+OR+uranium+OR+%22rare+earth%22)+(Saudi+OR+Turkey+OR+Iran+OR+Pakistan+OR+Oman)+when:4d"},
+    # آسیای میانه: انگلیسی و روسی، با اولویت بالاتر
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 2, "prio": 1.5,
+     "url": GN + "(mining+OR+copper+OR+uranium+OR+gold+OR+tungsten+OR+%22rare+earth%22+OR+deposit)+(Kazakhstan+OR+Uzbekistan+OR+Kyrgyzstan+OR+Tajikistan+OR+Turkmenistan+OR+Mongolia)+when:5d"},
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 1, "prio": 1.5,
+     "url": "https://news.google.com/rss/search?q=(%D1%80%D1%83%D0%B4%D0%BD%D0%B8%D0%BA+OR+%D0%BC%D0%B5%D0%B4%D1%8C+OR+%D1%83%D1%80%D0%B0%D0%BD+OR+%D0%B2%D0%BE%D0%BB%D1%8C%D1%84%D1%80%D0%B0%D0%BC+OR+%22%D0%BC%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5+%D0%B7%D0%BE%D0%BB%D0%BE%D1%82%D0%B0%22+OR+%D0%BD%D0%B5%D0%B4%D1%80%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5)+(%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD+OR+%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD+OR+%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD+OR+%D0%A2%D0%B0%D0%B4%D0%B6%D0%B8%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD)+when:5d&hl=ru&gl=KZ&ceid=KZ:ru"},
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
      "url": GN + "(mining+OR+copper+OR+lithium)+(Chile+OR+Peru+OR+Argentina+OR+Brazil+OR+Mexico)+when:3d"},
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
@@ -96,7 +101,7 @@ GENERIC_SOURCE = ("breaking news", "latest news", "home", "news", "homepage", "g
 SKIP_DOMAINS = ("wsj.com", "ft.com", "bloomberg.com", "barrons.com", "economist.com", "seekingalpha.com")
 
 # خبرهایی که با وجود کلیدواژهٔ معدنی، ربطی به معدن ندارند (سرقت، جواهرفروشی، مین دریایی، اسکی، ...)
-NEG_WORDS = ["theft", "thieves", "stolen", "steal", "robbery", "robbed", "knifepoint", "jewelry", "jewellery",
+NEG_WORDS = ["bank deposit", "slalom", "judo", "medal", "tournament", "championship", "olympic", "call of duty", "gaming", "theft", "thieves", "stolen", "steal", "robbery", "robbed", "knifepoint", "jewelry", "jewellery",
              "jeweller", "ski", "skiing", "halfpipe", "resort", "tanker", "naval mine", "sea mine", "landmine",
              "land mine", "minefield", "obituary", "passed away", "bitcoin", "crypto", "cryptocurrency",
              "olympic", "medal", "football", "soccer", "gold medal", "golden globe",
@@ -118,7 +123,7 @@ GEO_WORDS = ["geology", "geological", "geologist", "geologists", "geoscience", "
              "lithium", "rare earth", "rare earths", "natural hydrogen", "groundwater", "usgs", "critical minerals",
              "metal", "metals", "copper", "gold", "fossil", "plate", "eruption", "landslide"]
 
-KEYWORDS = [
+KEYWORDS = ["рудник", "руда", "медь", "медн", "уран", "вольфрам", "золот", "месторождени", "недропользова", "горнодобыв", "ГМК", "редкоземель", "литий",
     "copper", "gold", "silver", "lithium", "iron ore", "nickel", "cobalt", "zinc",
     "aluminum", "aluminium", "uranium", "rare earth", "rare-earth", "critical mineral",
     "battery metal", "graphite", "manganese", "tungsten", "palladium", "platinum",
