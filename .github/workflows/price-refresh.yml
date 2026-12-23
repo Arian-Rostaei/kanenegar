@@ -3,6 +3,7 @@ name: price-refresh
 on:
   schedule:
     - cron: "0 * * * *"
+    - cron: "30 4 * * *"   # ۸ صبح تهران: پست قیمت در تلگرام
   workflow_dispatch: {}
 
 permissions:
@@ -42,6 +43,13 @@ jobs:
               sleep 6
             done
           fi
+
+      - name: پست صبحگاهی قیمت فلزات در تلگرام
+        if: github.event.schedule == '30 4 * * *'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 agent/tg_prices.py
 
       - name: آماده‌سازی انتشار (همهٔ صفحه‌ها)
         run: |
