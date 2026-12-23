@@ -183,7 +183,7 @@ footer a:hover{color:var(--copper)}
     (x.sections||[]).forEach(function(s){
       h += '<section class="wk-sec"><h2><i style="background:'+(colors[s.key]||'var(--teal)')+'"></i>'+esc(s.name)+'</h2>';
       s.items.forEach(function(it){
-        h += '<a class="wk-it" href="article.html?id='+encodeURIComponent(it.id)+'"><b>'+esc(it.title)+'</b><span>'+esc(it.text)+'</span><small>'+(DESKS[it.cat]?'✍︎ '+esc(DESKS[it.cat][0])+' · ':'')+esc(it.source)+' · '+fdate(it.date)+' <span dir="ltr">('+gdate(it.date)+')</span></small></a>';
+        h += '<a class="wk-it" href="article.html?id='+encodeURIComponent(it.id)+'"><b>'+esc(it.title)+'</b><span>'+esc(it.text)+'</span><small>'+(DESKS[it.cat]?'✍︎ <b style="color:var(--amber)">'+esc(DESKS[it.cat][0])+'</b> · ':'')+esc(it.source)+' · '+fdate(it.date)+' <span dir="ltr">('+gdate(it.date)+')</span></small></a>';
       });
       h += '</section>';
     });

@@ -44,7 +44,7 @@ function makeArt(a,uid){
     <linearGradient id="fade-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
   </defs>`;
   let stars="";
-  for(let i=0;i<26;i++){const x=rnd()*W,y=rnd()*H*0.5,r=rnd()*1.3+0.3;stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(rnd()*0.5+0.15).toFixed(2)}"/>`;}
+  for(let i=0;i<10;i++){const x=rnd()*W,y=rnd()*H*0.5,r=rnd()*1.3+0.3;stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(rnd()*0.5+0.15).toFixed(2)}"/>`;}
   let scene="";
   const R=(n)=>rnd()*n;
   if(a.cat==="copper"){
@@ -104,7 +104,8 @@ function makeArt(a,uid){
 }
 
 /* ================= STATE ================= */
-const state={q:"",cat:"all",sort:"new",savedOnly:false,layout:"grid"};
+const state={q:"",cat:"all",sort:"new",savedOnly:false,layout:"grid",limit:15};
+const STEP=15;
 let saved=new Set();
 try{saved=new Set(JSON.parse(localStorage.getItem("kanenegar-saved")||"[]"));}catch(e){saved=new Set();}
 function persistSaved(){try{localStorage.setItem("kanenegar-saved",JSON.stringify([...saved]));}catch(e){}}
@@ -155,18 +156,19 @@ function cardHTML(a,i){
       <button class="save-btn" data-id="${a.id}" aria-pressed="false" title="نشان‌کردن مقاله" aria-label="نشان‌کردن مقاله"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button>
     </div>
     <div class="card-body">
+      ${DESKS[a.cat]?`<a class="byline" href="index.html?desk=${a.cat}#feed" data-desk="${a.cat}">✍︎ <b>${DESKS[a.cat][0]}</b> · میز هوشمند ${esc(DESKS[a.cat][1])}</a>`:""}
       <h3 class="card-title">${esc(faNum(a.title))}</h3>
       <p class="card-lede">${esc(faNum(a.lede||""))}</p>
       <div class="card-foot">
         <span class="src-badge"><i></i>${esc(a.src?a.src.name:"")}</span>
         <span>${pdate(a.date)} <small class="gd" dir="ltr" style="opacity:.6;font-size:.85em">${gdate(a.date)}</small> · ${faNum(readMin(a))} دقیقه</span>
-        <span class="byline" style="display:block;font-size:.74rem;opacity:.75">${esc(byline(a))}</span>
       </div>
     </div>
   </article>`;
 }
 let revealObs=null;
-function renderFeed(){
+function renderFeed(more){
+  if(!more)state.limit=STEP;
   const list=filtered();
   const grid=$("#articleGrid");
   grid.classList.toggle("list",state.layout==="list");
@@ -178,7 +180,18 @@ function renderFeed(){
       <button class="btn btn-primary" id="resetFilters">پاک‌سازی همهٔ فیلترها</button>
     </div>`;
     $("#resetFilters").addEventListener("click",()=>{state.q="";state.cat="all";state.savedOnly=false;$("#searchInput").value="";$("#savedToggle").classList.remove("on");$("#savedToggle").setAttribute("aria-pressed","false");renderChips();renderFeed();});
-  }else{grid.innerHTML=list.map(cardHTML).join("");}
+  }else{grid.innerHTML=list.slice(0,state.limit).map(cardHTML).join("");}
+  let mb=$("#feedMore2");
+  if(!mb){mb=document.createElement("button");mb.id="feedMore2";mb.className="btn btn-ghost";mb.style.cssText="margin:18px auto;display:block;";grid.parentNode.insertBefore(mb,grid.nextSibling);mb.addEventListener("click",()=>{state.limit+=STEP;renderFeed(true);});}
+  const left=list.length-state.limit;
+  mb.style.display=left>0?"block":"none";
+  mb.textContent="دیدن اخبار قدیمی‌تر ↓ ("+faNum(left)+" خبر مانده)";
+  let dh=$("#deskHead");
+  if(!dh){dh=document.createElement("div");dh.id="deskHead";grid.parentNode.insertBefore(dh,grid);}
+  const dk=state.cat!=="all"&&DESKS[state.cat];
+  dh.style.display=dk?"flex":"none";
+  if(dk)dh.innerHTML=`<span>✍︎</span><div><b>${esc(dk[0])}</b> · میز هوشمند ${esc(dk[1])}<small>همهٔ ${faNum(list.length)} خبری که ${esc(dk[0])} منتشر کرده</small></div><button class="btn btn-ghost" id="deskAll">همهٔ میزها</button>`;
+  const da=$("#deskAll");if(da)da.onclick=()=>{state.cat="all";renderChips();renderFeed();history.replaceState(null,"",location.pathname+"#feed");};
   $("#resultCount").innerHTML=`نمایش <b>${faNum(list.length)}</b> مقاله از ${faNum(ARTICLES.length)} مقالهٔ ترجمه‌شده`;
   const parts=[];
   if(state.cat!=="all")parts.push("دسته: "+(CATS[state.cat]?CATS[state.cat].fa:state.cat));
@@ -348,13 +361,14 @@ function exportArchive(){
 }
 
 /* ================= PARTICLES ================= */
+function openDesk(cat){state.cat=cat;state.q="";const si=$("#searchInput");if(si)si.value="";renderChips();renderFeed();history.replaceState(null,"","?desk="+cat+"#feed");$("#feed").scrollIntoView({behavior:"smooth"});}
 function initDust(){
   const cv=$("#dust");if(!cv)return;const ctx=cv.getContext("2d");if(!ctx)return;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let w=0,h=0,dpr=1,parts=[],raf=0,running=false;
   function resize(){const rect=cv.parentElement.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
     w=Math.max(1,rect.width);h=Math.max(1,rect.height);cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+"px";cv.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n=Math.min(80,Math.round(w*h/16000));parts=[];
+    const n=Math.min(window.innerWidth<700?24:45,Math.round(w*h/22000));parts=[];
     for(let i=0;i<n;i++){parts.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+0.4,vx:(Math.random()-0.5)*0.18,vy:-Math.random()*0.22-0.04,a:Math.random()*0.5+0.15,tw:Math.random()*Math.PI*2});}}
   function frame(){if(!running)return;ctx.clearRect(0,0,w,h);
     for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.tw+=0.02;if(p.y<-4){p.y=h+4;p.x=Math.random()*w;}if(p.x<-4)p.x=w+4;if(p.x>w+4)p.x=-4;
@@ -365,6 +379,7 @@ function initDust(){
   resize();
   if(reduced){ctx.clearRect(0,0,w,h);for(const p of parts){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(242,179,61,${p.a})`;ctx.fill();}}
   else start();
+  if("IntersectionObserver" in window)new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!document.hidden)start();else stop();});}).observe(cv);
   let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{resize();},180);});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else start();});
 }
@@ -393,9 +408,11 @@ function animateCounters(){
 
 /* ================= EVENTS / INIT ================= */
 function init(){
-  renderHero();renderTicker();renderChips();renderFeed();renderSources();renderMarket();
+  const qd=new URLSearchParams(location.search).get("desk");if(qd&&CATS[qd])state.cat=qd;
+  renderHero();renderTicker();renderChips();renderFeed();if(qd&&CATS[qd])setTimeout(()=>$("#feed").scrollIntoView(),60);renderSources();renderMarket();
   initDust();initScroll();updateSavedUI();
   document.addEventListener("click",e=>{
+    const by=e.target.closest("a.byline[data-desk]");if(by){e.preventDefault();e.stopPropagation();openDesk(by.dataset.desk);return;}
     const save=e.target.closest(".save-btn");if(save){e.stopPropagation();toggleSave(save.dataset.id);return;}
     const open=e.target.closest("[data-open]");if(open&&open.dataset.open){openArticle(open.dataset.open);return;}
     const card=e.target.closest(".card");if(card){openArticle(card.dataset.id);return;}

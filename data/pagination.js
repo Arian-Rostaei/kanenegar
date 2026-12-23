@@ -59,9 +59,9 @@ window.faNum = function (v) {
 
   function hook() {
     var g = document.getElementById("articleGrid"), l = document.getElementById("srcList");
-    if (g) new MutationObserver(function () { limit = STEP; feed(); }).observe(g, { childList: true });
+    /* صفحه‌بندی خبرها حالا در app.js است و فقط کارت‌های نمایشی ساخته می‌شوند */
     if (l) new MutationObserver(sources).observe(l, { childList: true });
-    feed(); sources();
+    sources();
   }
 
   if (document.readyState === "loading")
