@@ -6,8 +6,10 @@ import html
 import json
 import os
 import re
+import time
 import sys
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
 from pathlib import Path
@@ -23,11 +25,11 @@ DATA = ROOT / "data"
 ART_JSON = DATA / "articles.json"
 ART_JS = DATA / "articles.js"
 
-MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "8"))
+MAX_NEW = int(os.environ.get("AGENT_MAX_NEW", "12"))
 MAX_PER_SOURCE = int(os.environ.get("AGENT_MAX_PER_SOURCE", "2"))
 MAX_PER_SOURCE_DAY = int(os.environ.get("AGENT_MAX_PER_SOURCE_DAY", "4"))
 MAX_ANALYSIS = int(os.environ.get("AGENT_MAX_ANALYSIS", "3"))
-MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "2"))
+MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "3"))
 RECENT_DAYS = int(os.environ.get("AGENT_RECENT_DAYS", "4"))
 # پیش‌فرض: خلاصهٔ بازنویسی‌شده (کپی‌رایت). فقط با AGENT_FULL_TRANSLATION=1 ترجمهٔ کامل.
 FULL = os.environ.get("AGENT_FULL_TRANSLATION", "0") == "1"
@@ -53,8 +55,16 @@ def fetch_feed(feed):
     items = []
     try:
         req = urllib.request.Request(feed["url"], headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            root = ET.fromstring(r.read())
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    root = ET.fromstring(r.read())
+                break
+            except urllib.error.HTTPError as he:
+                if he.code == 429 and attempt < 2:
+                    time.sleep(8 * (attempt + 1))
+                    continue
+                raise
     except Exception as e:
         log(f"فید {feed['name']}:", str(e)[:90])
         return items
@@ -350,7 +360,9 @@ def pick_round_robin(cands, used_today):
             if per.get(src, 0) >= cap * 2 or used_today.get(src, 0) + per.get(src, 0) >= MAX_PER_SOURCE_DAY * 2:
                 q.clear()
                 continue
-            out.append(q.pop(0))
+            it = q.pop(0)
+            it["rnd"] = per.get(src, 0)
+            out.append(it)
             per[src] = per.get(src, 0) + 1
             moved = True
         if not moved:
@@ -385,7 +397,8 @@ def main():
 
     picked = pick_round_robin(cands, used_today)
     # ترتیب: تحلیل‌ها، بعد سهم ثابت MINING.COM، بعد بقیهٔ رسانه‌ها (نوبتی)
-    picked.sort(key=lambda x: {"analysis": 0, "geo": 1}.get(x["kind"], x.get("prio", 2) if x.get("region") else (3 if x["source"] == "MINING.COM" else 4)))
+    # اول از هر منبع یک خبر (دور اول)، بعد دور دوم؛ داخل هر دور: اقتصادی، علمی، منطقه‌ای، بقیه
+    picked.sort(key=lambda x: (x.get("rnd", 0), {"analysis": 0, "geo": 1}.get(x["kind"], x.get("prio", 2) if x.get("region") else (3 if x["source"] == "MINING.COM" else 4))))
     added, per, n_analysis, n_geo = [], {}, 0, 0
     per_feed = {}
     for it in picked:

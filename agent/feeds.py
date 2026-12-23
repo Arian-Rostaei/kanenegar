@@ -67,6 +67,10 @@ FEEDS = [
     {"name": "Google News", "type": "gnews", "kind": "news", "region": True,
      "url": GN + "(%22iron+ore%22+OR+steel+OR+aluminium+OR+aluminum+OR+zinc+OR+nickel)+(price+OR+output+OR+demand+OR+China)+when:2d"},
 
+    # رسانه‌های تخصصی که RSS مستقیم ندارند یا مسدودند
+    {"name": "Google News", "type": "gnews", "kind": "news", "region": True, "feed_cap": 2, "prio": 2.5,
+     "url": GN + "(site:mining-technology.com+OR+site:mining-journal.com+OR+site:miningweekly.com+OR+site:kitco.com+OR+site:bnamericas.com+OR+site:fastmarkets.com)+when:3d"},
+
     # --- آسیا و آسیای شرقی ---
     {"name": "Google News", "type": "gnews", "kind": "news",
      "url": "https://news.google.com/rss/search?q=(mining+OR+metals+OR+copper+OR+gold)+when:2d&hl=en-SG&gl=SG&ceid=SG:en"},
@@ -75,7 +79,6 @@ FEEDS = [
     {"name": "Nikkei Asia", "type": "rss", "kind": "news", "url": "https://asia.nikkei.com/rss/feed/nar"},
     {"name": "SCMP", "type": "rss", "kind": "news", "url": "https://www.scmp.com/rss/2/feed"},
     {"name": "Yonhap", "type": "rss", "kind": "news", "url": "https://en.yna.co.kr/RSS/news.xml"},
-    {"name": "China Daily", "type": "rss", "kind": "news", "url": "http://www.chinadaily.com.cn/rss/business_rss.xml"},
     {"name": "Asia Times", "type": "rss", "kind": "news", "url": "https://asiatimes.com/feed/"},
 
     # --- جهانی ---
