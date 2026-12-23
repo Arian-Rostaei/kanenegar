@@ -95,7 +95,7 @@ def fetch_feed(feed):
         items.append({"title": title, "link": link.strip(),
                       "summary": desc.strip()[:900], "source": source,
                       "kind": feed.get("kind", "news"), "cap": feed.get("cap", MAX_PER_SOURCE),
-                      "general": feed.get("name") in GENERAL_FEEDS,
+                      "general": feed.get("name") in GENERAL_FEEDS or bool(feed.get("region")),
                       "region": bool(feed.get("region")), "feed": feed["url"],
                       "feed_cap": feed.get("feed_cap", 1), "prio": feed.get("prio", 2)})
     return items
@@ -117,7 +117,7 @@ def _has(blob, words):
 
 
 # کلمه‌های چندمعنا (سپردهٔ بانکی، رزمایش، مترو، مین زمینی، ...) به‌تنهایی کافی نیستند
-WEAK = {"deposit", "drill", "underground", "mine", "miner", "concentrate", "refinery",
+WEAK = {"gold", "золот", "deposit", "drill", "underground", "mine", "miner", "concentrate", "refinery",
         "steel", "metals", "vale", "exploration", "teck", "lme"}
 
 

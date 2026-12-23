@@ -1,0 +1,58 @@
+name: weekly
+
+# هفته‌نامه: هر جمعه ساعت ۹:۰۰ به وقت تهران (۰۵:۳۰ UTC)
+on:
+  schedule:
+    - cron: "30 5 * * 5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kanenegar-publish
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ساخت هفته‌نامه
+        env:
+          AGENT_LLM_PROVIDER: ${{ vars.AGENT_LLM_PROVIDER || 'openai' }}
+          AGENT_LLM_API_KEY: ${{ secrets.AGENT_LLM_API_KEY }}
+          AGENT_LLM_BASE_URL: ${{ vars.AGENT_LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}
+          AGENT_LLM_MODEL: ${{ vars.AGENT_LLM_MODEL || 'moonshotai/kimi-k2-instruct' }}
+        run: |
+          export WEEKLY_DATE=$(TZ=Asia/Tehran date +%F)
+          python3 agent/weekly.py
+
+      - name: کامیت هفته‌نامه
+        run: |
+          git config user.name  "kanenegar-agent"
+          git config user.email "agent@kanenegar.local"
+          git add -A data/weekly.json data/weekly.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "تغییری نبود."
+          else
+            git commit -m "weekly: $(TZ=Asia/Tehran date +%F)"
+            for i in 1 2 3 4; do
+              if git push; then break; fi
+              git pull --rebase origin main || git rebase --abort || true
+              sleep 6
+            done
+          fi
+
+      - name: انتشار روی سایت (اجرای daily-news)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run daily-news.yml --ref main -R "${GITHUB_REPOSITORY}"
