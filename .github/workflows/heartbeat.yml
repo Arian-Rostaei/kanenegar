@@ -1,0 +1,28 @@
+name: heartbeat
+
+# زمان‌بند درونی: خودش daily-news و price-refresh را سر وقت اجرا می‌کند و
+# پیش از پایان، نسخهٔ تازه‌ای از خودش را راه می‌اندازد (زنجیرهٔ بی‌وقفه).
+# cron های زیر فقط پشتیبان‌اند تا اگر زنجیره قطع شد دوباره روشن شود.
+on:
+  schedule:
+    - cron: "7 */2 * * *"
+    - cron: "49 */2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: agent/heartbeat.py
+          sparse-checkout-cone-mode: false
+      - name: زمان‌بند
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 agent/heartbeat.py
