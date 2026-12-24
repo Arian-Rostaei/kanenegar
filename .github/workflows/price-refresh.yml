@@ -2,8 +2,10 @@ name: price-refresh
 
 on:
   schedule:
-    - cron: "0 * * * *"
-    - cron: "30 4 * * *"   # ۸ صبح تهران: پست قیمت در تلگرام
+    # دقیقهٔ ۰ شلوغ‌ترین زمان گیت‌هاب است و اجراها گم می‌شوند؛ دقیقه‌های نامعمول انتخاب شده
+    - cron: "17 * * * *"
+    - cron: "33 4 * * *"   # ۸ صبح تهران؛ اجراهای ساعتی هم تا ۱۴ اگر پست نشده باشد می‌فرستند
+    - cron: "52 4 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -45,11 +47,22 @@ jobs:
           fi
 
       - name: پست صبحگاهی قیمت فلزات در تلگرام
-        if: github.event.schedule == '30 4 * * *'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 agent/tg_prices.py
+        run: |
+          python3 agent/tg_prices.py
+          if [ -f data/tg-prices-posted.txt ]; then
+            git add data/tg-prices-posted.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "telegram: price post stamp"
+              for i in 1 2 3 4; do
+                if git push; then break; fi
+                git pull --rebase origin main || git rebase --abort || true
+                sleep 6
+              done
+            fi
+          fi
 
       - name: آماده‌سازی انتشار (همهٔ صفحه‌ها)
         run: |

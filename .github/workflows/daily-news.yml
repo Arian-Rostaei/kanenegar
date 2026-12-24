@@ -3,7 +3,7 @@ name: daily-news
 on:
   schedule:
     # هر ۳ ساعت (به وقت تهران: ۱، ۴، ۷، ۱۰، ۱۳، ۱۶، ۱۹، ۲۲)
-    - cron: "30 0-21/3 * * *"
+    - cron: "41 0-21/3 * * *"
   workflow_dispatch: {}
 
 permissions:

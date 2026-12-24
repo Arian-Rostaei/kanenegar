@@ -39,8 +39,19 @@ def main():
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat:
         log("توکن تنظیم نشده؛ رد شد."); return
-    live, hist = js_obj("prices-live.js"), js_obj("market-history.js")
     today = datetime.datetime.utcnow() + datetime.timedelta(hours=3, minutes=30)
+    force = os.environ.get("FORCE_PRICE_POST") == "1"
+    stamp = os.path.join(ROOT, "data", "tg-prices-posted.txt")
+    ds_today = today.strftime("%Y-%m-%d")
+    last = open(stamp).read().strip() if os.path.exists(stamp) else ""
+    if not force:
+        # اجرای زمان‌بندی‌شدهٔ گیت‌هاب گاهی دیر یا اصلاً اجرا نمی‌شود؛ پس در هر اجرا بررسی می‌کنیم:
+        # از ساعت ۸ تا ۱۴ تهران، اگر امروز هنوز پست نشده، بفرست.
+        if last == ds_today:
+            log("پست امروز قبلاً ارسال شده."); return
+        if not (8 <= today.hour < 14):
+            log(f"خارج از بازهٔ ۸ تا ۱۴ تهران (ساعت {today.hour})؛ رد شد."); return
+    live, hist = js_obj("prices-live.js"), js_obj("market-history.js")
     lines = [f"📊 <b>قیمت جهانی فلزات</b> | {jalali(today)}", ""]
     for sym, name, unit, em in METALS:
         p = (live.get(sym) or {}).get("price")
@@ -67,6 +78,8 @@ def main():
               f'<a href="{SITE}market.html">📈 نمودارها در نبض بازار کانه‌نگار</a>', "",
               "#قیمت_طلا #قیمت_مس #فلزات"]
     ok = send(token, chat, "\n".join(lines))
+    if ok:
+        open(stamp, "w").write(ds_today + "\n")
     log("✅ پست قیمت ارسال شد" if ok else "ارسال نشد")
 
 if __name__ == "__main__":
