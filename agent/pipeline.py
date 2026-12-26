@@ -419,6 +419,11 @@ def main():
     seen_urls = {a.get("src", {}).get("url") for a in archive}
     seen_ids = {a.get("id") for a in archive}
     seen_titles = {norm(a.get("src", {}).get("orig", "")) for a in archive}
+    try:  # مقاله‌هایی که دستی حذف شده‌اند دوباره اضافه نشوند
+        for r in json.load(open(os.path.join(ROOT, "data", "removed.json"), encoding="utf-8")):
+            seen_urls.add(r.get("url")); seen_ids.add(r.get("id")); seen_titles.add(norm(r.get("orig", "")))
+    except Exception:
+        pass
     since = (dt.date.today() - dt.timedelta(days=RECENT_DAYS)).isoformat()
     recent_titles = [a.get("src", {}).get("orig", "") for a in archive if (a.get("date") or "") >= since]
     used_today = {}
