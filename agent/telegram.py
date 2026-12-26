@@ -5,7 +5,7 @@
   TELEGRAM_CHAT_ID    آیدی کانال، مثل @kanenegar  (ربات باید ادمین کانال باشد)
 اگر نباشند، بی‌صدا رد می‌شود. هر خبر فقط یک‌بار ارسال می‌شود (data/telegram-posted.json).
 """
-import html, json, os, sys, time, urllib.parse, urllib.request
+import hashlib, html, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,25 +57,58 @@ def fmt(a):
     if tags: lines += ["", " ".join(tags)]
     return "\n".join(lines)[:4000]
 
-def send(token, chat, text):
-    body = json.dumps({"chat_id": chat, "text": text, "parse_mode": "HTML",
-                       "link_preview_options": {"is_disabled": True}}).encode()
+MSGIDS = ROOT / "data" / "telegram-msgids.json"   # شناسهٔ پیام هر خبر، برای ویرایش/حذف بعدی
+REMOVED = ROOT / "data" / "removed.json"
+
+
+def api(token, method, payload):
+    body = json.dumps(payload).encode()
     for attempt in range(4):
-        req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body,
+        req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=body,
                                      headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read()).get("ok", False)
+                return json.loads(r.read())
         except urllib.error.HTTPError as ex:
             try: info = json.loads(ex.read())
             except Exception: info = {}
             wait = (info.get("parameters") or {}).get("retry_after")
             if ex.code == 429 and wait:
                 log("محدودیت تلگرام، صبر", wait, "ثانیه"); time.sleep(int(wait) + 1); continue
-            log("خطا", ex.code, info.get("description", "")); return False
+            log("خطا", method, ex.code, info.get("description", "")); return info or {}
         except Exception as ex:
             log("خطای شبکه:", ex); time.sleep(5)
-    return False
+    return {}
+
+
+def send(token, chat, text):
+    """شناسهٔ پیام را برمی‌گرداند (۰ یعنی ارسال نشد)."""
+    r = api(token, "sendMessage", {"chat_id": chat, "text": text, "parse_mode": "HTML",
+                                   "link_preview_options": {"is_disabled": True}})
+    return (r.get("result") or {}).get("message_id", 0) if r.get("ok") else 0
+
+
+def sync(token, chat, arts, ids):
+    """خبرهای حذف‌شده را از کانال پاک و خبرهایی که تیترشان اصلاح شده را ویرایش می‌کند."""
+    try: removed = {r["id"] for r in json.loads(REMOVED.read_text(encoding="utf-8"))}
+    except Exception: removed = set()
+    for aid in [k for k in ids if k in removed]:
+        r = api(token, "deleteMessage", {"chat_id": chat, "message_id": ids[aid]["m"]})
+        if r.get("ok") or "not found" in str(r.get("description", "")).lower() or "can't be deleted" in str(r.get("description", "")):
+            log("حذف از کانال:", aid); ids.pop(aid, None)
+        time.sleep(1)
+    by_id = {a["id"]: a for a in arts}
+    for aid, v in list(ids.items()):
+        a = by_id.get(aid)
+        if not a: continue
+        text = fmt(a)
+        h = hashlib.md5(text.encode()).hexdigest()[:10]
+        if v.get("h") and v["h"] != h:
+            r = api(token, "editMessageText", {"chat_id": chat, "message_id": v["m"], "text": text, "parse_mode": "HTML",
+                                               "link_preview_options": {"is_disabled": True}})
+            if r.get("ok") or "not modified" in str(r.get("description", "")):
+                log("ویرایش در کانال:", aid)
+            v["h"] = h; time.sleep(1)
 
 def main():
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -90,10 +123,19 @@ def main():
         todo = arts[-FIRST_RUN_SEND:]
         log("اولین اجرا: آرشیو قدیمی علامت خورد، فقط", len(todo), "خبر آخر ارسال می‌شود")
     todo = todo[-MAX_PER_RUN:]
+    try: ids = json.loads(MSGIDS.read_text(encoding="utf-8"))
+    except Exception: ids = {}
+    try: sync(token, chat, arts, ids)
+    except Exception as ex: log("خطای همگام‌سازی کانال:", ex)
     sent = 0
     for a in todo:
-        if send(token, chat, fmt(a)):
-            posted.add(a["id"]); sent += 1; time.sleep(3)
+        text = fmt(a)
+        mid = send(token, chat, text)
+        if mid:
+            posted.add(a["id"]); sent += 1
+            ids[a["id"]] = {"m": mid, "h": hashlib.md5(text.encode()).hexdigest()[:10]}
+            time.sleep(3)
+    MSGIDS.write_text(json.dumps(ids, ensure_ascii=False), encoding="utf-8")
     # خبرهای اضافه بر سقف هم علامت می‌خورند تا کانال سیل نشود
     posted |= {a["id"] for a in arts}
     if sent == 0 and todo:

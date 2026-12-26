@@ -129,7 +129,7 @@ jobs:
         run: |
           python3 agent/telegram.py
           if [ -f data/telegram-posted.json ]; then
-            git add data/telegram-posted.json
+            git add data/telegram-posted.json data/telegram-msgids.json 2>/dev/null || git add data/telegram-posted.json
             if ! git diff --cached --quiet; then
               git commit -m "telegram: posted ids"
               for i in 1 2 3 4; do
