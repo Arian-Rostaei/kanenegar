@@ -431,7 +431,7 @@ def _latin_words(t):
             if w[0].islower() and len(w) >= 3]
 
 
-ARABIC_ONLY = re.compile(r"[ةإ]|(?<![\u0600-\u06FF])(?:عن|علماء|الذي|التي|هذا|هذه|إلى|على|في)(?![\u0600-\u06FF])")
+ARABIC_ONLY = re.compile(r"[ةإأؤ]|(?<![\u0600-\u06FF])(?:دولار|استثمار|أکثر|ضعفاً)(?![\u0600-\u06FF])|(?<![\u0600-\u06FF])(?:عن|علماء|الذي|التي|هذا|هذه|إلى|على|في)(?![\u0600-\u06FF])")
 MIXED = re.compile(r"[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]")
 TITLE_PREFIX = re.compile(r"^\s*(?:تیتر(?:\s*(?:فارسی|خبری|اصلی))?|عنوان|Title)\s*[:：]\s*", re.I)
 
@@ -446,14 +446,28 @@ def _fa_ok(t, allow=1):
             and not ARABIC_ONLY.search(t) and not MIXED.search(t) and not TITLE_PREFIX.match(t))
 
 
-def _fix_title(cur, orig, lede):
+STOP = {"برای", "این", "است", "کرد", "های", "خود", "دارد", "شده", "شود", "می‌کند", "کند", "پس", "تا", "یک"}
+
+
+def _cw(t):
+    return {w for w in re.findall(r"[\u0600-\u06FF\u200c]{3,}", t or "") if w not in STOP}
+
+
+def _overlap(title, ref):
+    """سهم کلمه‌های فارسی تیتر که در متن خبر هم آمده‌اند؛ تیتر درهم‌برهم معمولاً زیر ۰٫۳ است."""
+    tw = _cw(title)
+    return 1.0 if not tw else len(tw & _cw(ref)) / len(tw)
+
+
+def _fix_title(cur, orig, lede, ref=""):
     cur = _strip_prefix(cur)
-    if _fa_ok(cur):
+    if _fa_ok(cur) and (not ref or _overlap(cur, ref) >= 0.3):
         return cur
     for _ in range(2):
-        r = _call(SYS_TITLE, "تیتر اصلی: " + orig + "\nچکیده: " + (lede or "")[:400], max_tokens=120)
+        r = _call(SYS_TITLE, "تیتر اصلی: " + orig + "\nچکیده: " + (lede or "")[:400] +
+                  ("\nمتن فارسی خبر (برای واژه‌ها): " + ref[:900] if ref else ""), max_tokens=120)
         t = _strip_prefix(normalize_text(_clean(r["text"]).strip().splitlines()[0])) if r and r.get("text") else ""
-        if _fa_ok(t):
+        if _fa_ok(t) and (not ref or _overlap(t, ref) >= 0.3):
             print("  [llm] تیتر نیمه‌انگلیسی اصلاح شد:", t[:60])
             return t
     return None
@@ -534,7 +548,7 @@ def translate_article(title, text, source_name, url, full=False):
         print(f"  [llm] خروجی تکراری/خراب ({len(_kept)}/{len(body)})؛ رد شد.")
         return None
     body = _kept
-    if any(re.search(r"(متن (ارائه|داده)‌?شده|اطلاعات واقعی|نمی‌توان .*استخراج)", p) for p in body):
+    if any(re.search(r"(متن (ارائه|داده)‌?شده|اطلاعات واقعی|نمی‌توان .*استخراج|خطای فنی|غیرقابل[‌ ]?خواندن|کاملاً نامفهوم|امکان استخراج اطلاعات|در متن موجود نیست)", p) for p in body[:3]):
         print("  [llm] مدل گفته متن اطلاعات ندارد؛ رد شد.")
         return None
     if not body:
@@ -609,7 +623,7 @@ def translate_article(title, text, source_name, url, full=False):
             seen.add(k); hl.append(first)
     hl = hl[:3]
 
-    fa_title = _fix_title(normalize_text(str(meta.get("title") or "")), title, meta.get("lede"))
+    fa_title = _fix_title(normalize_text(str(meta.get("title") or "")), title, meta.get("lede"), " ".join(prose)[:3000])
     if not fa_title:
         print("  [llm] ⛔ تیتر فارسی درست ساخته نشد؛ رد شد.")
         return None
@@ -620,6 +634,8 @@ def translate_article(title, text, source_name, url, full=False):
         meta["lede"] = hl[0] if hl else ""
     if meta.get("lede") and len(_latin_words(str(meta["lede"]))) > 3:
         meta["lede"] = hl[0] if hl else ""
+    if not meta.get("lede") or _fa(str(meta["lede"])) < _la(str(meta["lede"])) or ARABIC_ONLY.search(str(meta["lede"])):
+        meta["lede"] = hl[0] if hl else (_sentences(prose[0])[0] if prose and _sentences(prose[0]) else "")
 
     cat = meta.get("category")
     if cat == "copper":  # مس از دی ۱۴۰۵ جزو میز مس، آهن و فولاد است

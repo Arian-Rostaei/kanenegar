@@ -34,7 +34,7 @@ MAX_GEO = int(os.environ.get("AGENT_MAX_GEO", "3"))
 RECENT_DAYS = int(os.environ.get("AGENT_RECENT_DAYS", "4"))
 # پیش‌فرض: خلاصهٔ بازنویسی‌شده (کپی‌رایت). فقط با AGENT_FULL_TRANSLATION=1 ترجمهٔ کامل.
 FULL = os.environ.get("AGENT_FULL_TRANSLATION", "0") == "1"
-MAX_TOTAL = int(os.environ.get("AGENT_MAX_TOTAL", "400"))
+MAX_TOTAL = int(os.environ.get("AGENT_MAX_TOTAL", "0"))  # 0 = بدون سقف؛ آرشیو هیچ‌وقت خبری را خودکار حذف نمی‌کند
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 
@@ -285,7 +285,7 @@ def build(item, fa, real_url):
         "cat": fa.get("category", "market"),
         "date": dt.date.today().isoformat(),
         "title": textclean.money_digits(fa.get("title") or item["title"]),
-        "lede": textclean.money_digits(fa.get("lede") or item["summary"][:220]),
+        "lede": textclean.money_digits(fa.get("lede") or ""),
         "tags": fa.get("tags") or [],
         "highlights": fa.get("highlights") or [],
         "facts": fa.get("facts") or [],
@@ -538,7 +538,8 @@ def main():
         return
 
     merged = added + archive
-    merged = merged[:MAX_TOTAL]
+    if MAX_TOTAL:
+        merged = merged[:MAX_TOTAL]
     save(merged)
     log("✅ " + str(len(added)) + " خبر جدید (" + str(n_analysis) + " تحلیل): "
         + ", ".join(sorted({a['source'] for a in added})))

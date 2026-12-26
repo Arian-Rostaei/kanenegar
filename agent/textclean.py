@@ -5,6 +5,7 @@ import re
 FA_DIG = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 BOILER = ("چیزی اشتباه", "هنوز نظری", "نظر خود را", "برای دریافت", "مشترک شوید", "عضو خبرنامه",
           "مطالب مرتبط", "تبلیغ", "Something went wrong", "No comments")
+META_RE = re.compile(r"(خطای فنی|غیرقابل[‌ ]?خواندن|کاملاً نامفهوم|متن اصلی (خبر )?(ناقص|نامفهوم|در دسترس)|جزئیات (دقیق )?.{0,30}در متن (موجود|ارائه‌شده) نیست|امکان استخراج اطلاعات)")
 CAPTION_RE = re.compile(r"(\(\s*\)|اعتبار\s*:|تصویر\s*:|عکس\s*:|Credit\s*:|Image\s*:|Photo\s*:|Source\s*:)", re.I)
 SCALE = {"B": "میلیارد", "bn": "میلیارد", "billion": "میلیارد", "M": "میلیون", "m": "میلیون",
          "mn": "میلیون", "million": "میلیون", "K": "هزار", "k": "هزار", "trillion": "تریلیون", "T": "تریلیون"}
@@ -59,6 +60,13 @@ def clean_blocks(blocks, title=""):
         if not x:
             continue
         if x.startswith(BOILER):
+            continue
+        x = x.replace("**", "").replace("__", "")
+        # پاراگرافی که با «تیتر:» شروع شود تیترِ تکراری/خراب مدل است
+        if re.match(r"^\s*(?:تیتر|عنوان)(?:\s*(?:فارسی|خبری|اصلی))?\s*[:：]", x):
+            continue
+        # متنِ «مدل نتوانست بخواند» خبر نیست
+        if META_RE.search(x):
             continue
         if b.get("t") != "q" and CAPTION_RE.search(x) and len(x) < 220:
             continue

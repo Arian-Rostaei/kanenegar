@@ -117,7 +117,7 @@ SOURCE_ALIASES = {
 GENERIC_SOURCE = ("breaking news", "latest news", "home", "news", "homepage", "google news")
 
 # دامنه‌هایی که پشت دیوار پرداخت‌اند یا متن نمی‌دهند
-SKIP_DOMAINS = ("wsj.com", "ft.com", "bloomberg.com", "barrons.com", "economist.com", "seekingalpha.com")
+SKIP_DOMAINS = ("wsj.com", "ft.com", "bloomberg.com", "barrons.com", "economist.com", "seekingalpha.com", "tradingview.com")
 
 # خبرهایی که با وجود کلیدواژهٔ معدنی، ربطی به معدن ندارند (سرقت، جواهرفروشی، مین دریایی، اسکی، ...)
 NEG_WORDS = ["fencer", "fencing", "sponsor", "won gold", "wins gold", "gold medal", "bank account", "children", "футбол", "чемпион", "bank deposit", "slalom", "judo", "medal", "tournament", "championship", "olympic", "call of duty", "gaming", "theft", "thieves", "stolen", "steal", "robbery", "robbed", "knifepoint", "jewelry", "jewellery",
