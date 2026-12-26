@@ -1,0 +1,281 @@
+<!-- فایل: article.html — کامل جایگزین کن (ریشهٔ مخزن). شامل تعریف CATS است؛ نیاز به هیچ اصلاح اضافه ندارد. -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مقاله | کانه‌نگار</title>
+<meta name="description" content="خلاصهٔ فارسی کانه‌نگار از اخبار معدن و فلزات، با ذکر و لینک منبع اصلی.">
+<link rel="stylesheet" href="fonts/@fontsource/vazirmatn@5/400.css">
+<link rel="stylesheet" href="fonts/@fontsource/vazirmatn@5/500.css">
+<link rel="stylesheet" href="fonts/@fontsource/vazirmatn@5/700.css">
+<link rel="stylesheet" href="fonts/@fontsource/vazirmatn@5/800.css">
+<link rel="stylesheet" href="fonts/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="fonts/@fontsource/space-grotesk@5/700.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F2B33D'/%3E%3Cstop offset='1' stop-color='%23C96F3B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 18v28L32 60 8 46V18Z' fill='url(%23g)'/%3E%3Cpath d='M32 4 56 18 32 32 8 18Z' fill='%23fff' opacity='.25'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0A0C10;--bg2:#0E1117;--sf:#12161F;--sf2:#181E2B;--ov:#1F2736;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.16);--tx:#EDEAE3;--mu:#9AA4B4;--fa:#69738A;--cu:#E08D4F;--cu2:#C96F3B;--am:#F2B33D;--go:#F5C84C;--ma:#3ECF8E;--az:#57A6FF;--fl:#A78BFA;--te:#2DD4BF;--ci:#F0605D;--mg:#F472B6;--ok:#3ECF8E;--wn:#F2B33D;--dg:#F0605D;--rd:18px;--sh:0 18px 50px -18px rgba(0,0,0,.7);--ez:cubic-bezier(.22,.9,.28,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.9;min-height:100vh;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(224,141,79,.35)}
+*{scrollbar-width:thin;scrollbar-color:var(--cu2) var(--bg2)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cu),var(--cu2));border-radius:8px;border:2px solid var(--bg2)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+svg{display:block}
+.lat{font-family:'Space Grotesk','Vazirmatn',sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+.bg{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(900px 600px at 85% -5%,rgba(201,111,59,.18),transparent 60%),radial-gradient(800px 600px at 8% 12%,rgba(87,166,255,.12),transparent 60%),radial-gradient(700px 700px at 55% 105%,rgba(62,207,142,.10),transparent 60%),linear-gradient(180deg,#0A0C10,#0B0E14 50%,#0A0C10);animation:dr 26s ease-in-out infinite alternate}
+@keyframes dr{to{filter:hue-rotate(-14deg)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.head{position:fixed;top:0;inset-inline:0;z-index:100;background:rgba(10,12,16,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--ln)}
+.hr{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 22px;height:62px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:32px;height:32px}
+.brand b{font-size:1.05rem;font-weight:800;background:linear-gradient(120deg,#F6D9A8,var(--cu));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ha{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.lang-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:11px;background:var(--sf);border:1px solid var(--ln2);font-size:.8rem;font-weight:700;color:var(--tx);transition:.25s}
+.lang-toggle:hover{border-color:var(--cu);color:var(--am)}
+.lang-toggle svg{width:15px;height:15px}
+.lang-code{font-family:'Space Grotesk',sans-serif;font-size:.72rem;background:rgba(224,141,79,.16);color:var(--am);padding:2px 7px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:11px;font-weight:700;font-size:.82rem;transition:.25s var(--ez);border:1px solid transparent;white-space:nowrap}
+.btn-ghost{background:var(--sf);border-color:var(--ln2);color:var(--tx)}
+.btn-ghost:hover{border-color:var(--cu);color:var(--am);transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(120deg,var(--am),var(--cu2));color:#221204}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn svg{width:15px;height:15px}
+main{padding-top:82px;max-width:1100px;margin:0 auto;padding-inline:22px;padding-bottom:60px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--fa);margin:18px 0 14px;flex-wrap:wrap}
+.crumb a{color:var(--mu);transition:.2s}.crumb a:hover{color:var(--am)}
+.crumb .sep{opacity:.5}
+.art-hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--ln2);min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:24px;box-shadow:var(--sh)}
+.art-hero svg{position:absolute;inset:0;width:100%;height:100%}
+.art-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,10,14,.96) 6%,rgba(8,10,14,.5) 45%,rgba(8,10,14,.15) 100%)}
+.art-hero-in{position:relative;z-index:1;padding:28px}
+.cat-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:700;border:1px solid;backdrop-filter:blur(6px)}
+.art-title{font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:800;line-height:1.5;letter-spacing:-.02em;margin:14px 0 12px;text-wrap:balance}
+.art-lede{color:#C6CDD9;font-size:1rem;line-height:2;max-width:70ch}
+.meta-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--fa);font-size:.78rem;margin-top:16px}
+.meta-row .dot{width:3px;height:3px;border-radius:50%;background:var(--fa)}
+.meta-row .src{color:var(--cu);font-weight:700}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin-bottom:28px}
+.fact{background:linear-gradient(150deg,rgba(242,179,61,.09),rgba(18,22,31,.6));border:1px solid rgba(242,179,61,.22);border-inline-start:3px solid var(--cc,var(--cu));border-radius:12px;padding:14px 16px}
+.fact b{display:block;font-size:.92rem;font-weight:700;line-height:1.85}
+.fact span{font-size:.72rem;color:var(--mu);line-height:1.7;display:block;margin-top:3px}
+.fact span:empty{display:none}
+.prose{font-size:1rem;line-height:2.3;color:#D5DAE3;max-width:76ch}
+.prose p{margin-bottom:20px;text-align:justify}
+.prose h3{font-size:1.18rem;font-weight:800;color:var(--tx);margin:30px 0 14px;display:flex;align-items:center;gap:10px}
+.prose h3::before{content:"";width:4px;height:19px;border-radius:2px;background:var(--cc,var(--cu))}
+.prose blockquote{margin:26px 0;padding:18px 22px;border-inline-start:3px solid var(--cc,var(--cu));background:linear-gradient(120deg,color-mix(in srgb,var(--cc,var(--cu)) 9%,transparent),transparent);border-radius:0 14px 14px 0;font-size:1.02rem;line-height:2.1;color:var(--tx)}
+.prose blockquote footer{margin-top:10px;font-size:.78rem;color:var(--mu)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0}
+.tag{text-decoration:none;cursor:pointer;font-size:.74rem;color:var(--mu);background:var(--sf);border:1px solid var(--ln);padding:6px 13px;border-radius:999px}
+.source-card{background:var(--sf);border:1px solid var(--ln2);border-radius:var(--rd);padding:22px;margin:24px 0}
+.source-card .lbl{font-size:.72rem;color:var(--fa);font-weight:700;letter-spacing:.05em;margin-bottom:9px}
+.source-card h4{font-size:1rem;font-weight:700;margin-bottom:5px}
+.source-card .orig{font-size:.82rem;color:var(--mu);font-style:italic;margin-bottom:15px;direction:ltr;text-align:left;font-family:'Space Grotesk','Vazirmatn',sans-serif}
+.agent-note{display:flex;gap:11px;background:rgba(62,207,142,.06);border:1px solid rgba(62,207,142,.22);border-radius:12px;padding:15px 17px;font-size:.78rem;color:#A9D9C4;line-height:1.9;margin:24px 0}
+.agent-note svg{width:18px;height:18px;flex-shrink:0;margin-top:3px;color:var(--ok)}
+.fallback-note{display:flex;gap:10px;background:rgba(242,179,61,.07);border:1px solid rgba(242,179,61,.24);border-radius:12px;padding:13px 16px;font-size:.78rem;color:#E8D6AE;line-height:1.9;margin-bottom:20px}
+.fallback-note svg{width:16px;height:16px;flex-shrink:0;margin-top:3px;color:var(--wn)}
+.reader-links{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:28px 0}
+.reader-link{display:flex;align-items:center;gap:11px;padding:14px 16px;border-radius:14px;transition:.26s var(--ez)}
+.reader-link.gold{background:linear-gradient(120deg,rgba(245,200,76,.14),rgba(201,111,59,.08));border:1px solid rgba(245,200,76,.3)}
+.reader-link.gold:hover{transform:translateY(-2px);border-color:rgba(245,200,76,.55)}
+.reader-link.blue{background:linear-gradient(120deg,rgba(87,166,255,.15),rgba(46,111,208,.08));border:1px solid rgba(87,166,255,.32)}
+.reader-link.blue:hover{transform:translateY(-2px);border-color:rgba(87,166,255,.6)}
+.reader-link svg{width:21px;height:21px;flex-shrink:0}
+.reader-link.gold svg{color:var(--go)}.reader-link.blue svg{color:var(--az)}
+.reader-link div{flex:1;min-width:0}
+.reader-link b{display:block;font-size:.85rem;font-weight:800}
+.reader-link.gold b{color:#FFE9A8}.reader-link.blue b{color:#DCEBFF}
+.reader-link span{font-size:.7rem;color:var(--mu)}
+.nav-row{display:flex;gap:11px;margin:28px 0}
+.nav-row a{flex:1;display:flex;flex-direction:column;gap:5px;padding:15px 17px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);transition:.25s;min-width:0}
+.nav-row a:hover{border-color:var(--cu);background:var(--sf2)}
+.nav-row .dir{font-size:.7rem;color:var(--fa)}
+.nav-row .t{font-size:.84rem;font-weight:600;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.related{margin-top:32px}
+.related h3{font-size:1.1rem;font-weight:800;margin-bottom:16px}
+.rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.rel-card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;overflow:hidden;transition:.25s;display:block}
+.rel-card:hover{border-color:var(--cc);transform:translateY(-3px)}
+.rel-card .ra{aspect-ratio:16/9;overflow:hidden}
+.rel-card .ra svg{width:100%;height:100%}
+.rel-card .rb{padding:13px}
+.rel-card h4{font-size:.82rem;font-weight:600;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rel-card span{font-size:.66rem;color:var(--fa)}
+.notfound{text-align:center;padding:80px 20px}
+.notfound svg{width:60px;height:60px;margin:0 auto 18px;color:var(--fa)}
+.notfound h2{font-size:1.3rem;margin-bottom:10px}
+.notfound p{color:var(--mu);margin-bottom:22px}
+.toasts{position:fixed;bottom:22px;inset-inline-start:22px;z-index:300;display:flex;flex-direction:column;gap:10px;max-width:min(360px,calc(100vw - 44px))}
+.toast{display:flex;align-items:center;gap:12px;background:var(--ov);border:1px solid var(--ln2);border-radius:14px;padding:13px 16px;font-size:.82rem;box-shadow:var(--sh);animation:tin .35s var(--ez);border-inline-start:3px solid var(--ok)}
+.toast svg{width:18px;height:18px;color:var(--ok);flex-shrink:0}
+@keyframes tin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.toast.out{animation:tout .3s forwards}
+@keyframes tout{to{opacity:0;transform:translateY(10px)}}
+footer{border-top:1px solid var(--ln);background:rgba(10,12,16,.7);padding:30px 22px;text-align:center;color:var(--fa);font-size:.76rem;margin-top:40px}
+footer a{color:var(--az);font-weight:700}
+@media(max-width:768px){.hr{padding:10px 16px}.brand span{display:none}main{padding-inline:16px}.art-hero-in{padding:22px}.rel-grid{grid-template-columns:1fr}.reader-links{grid-template-columns:1fr}.nav-row{flex-direction:column}.lang-toggle .lang-label{display:none}.prose{font-size:.95rem}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E1420">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</head>
+<body>
+<div class="bg"></div><div class="grain"></div>
+<header class="head">
+  <div class="hr">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D9A8"/><stop offset=".5" stop-color="#F2B33D"/><stop offset="1" stop-color="#C96F3B"/></linearGradient></defs><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="url(#bm)"/><path d="M32 4 56 18 32 32 8 18Z" fill="#fff" opacity=".28"/><path d="M32 32v28L8 46V18Z" fill="#000" opacity=".2"/></svg>
+      <b data-i18n="brand">کانه‌نگار</b>
+    </a>
+    <div class="ha">
+      <button class="btn btn-ghost" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span data-i18n="share">هم‌رسانی</span></button>
+      <a class="btn btn-primary" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="backHome">بازگشت به خانه</span></a>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+<footer><span data-i18n="copyright">© کانه‌نگار — محتوا با ذکر منبع منتشر می‌شود.</span> · <a href="index.html" data-i18n="backHome">بازگشت به خانه</a> · <a href="market.html" data-i18n="navMarket">نبض بازار</a> · <a href="stocks.html" data-i18n="navStocks">سهام معدنی</a> · <a href="weekly.html">هفته‌نامه</a> · <a href="https://t.me/Kanenegar" target="_blank" rel="noopener" style="color:#229ED9;font-weight:700"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z"/></svg> تلگرام @Kanenegar</a><div class="rights" style="display:block;width:100%;margin-top:10px;font-size:.78rem;opacity:.75;line-height:1.9;text-align:center">© ۱۴۰۵ کانه‌نگار. تمامی حقوق این وب‌سایت متعلق به کانه‌نگار است. بازنشر مطالب تنها با ذکر نام و لینک کانه‌نگار مجاز است. خبرها خلاصه و بازنویسی از منابع ذکرشده‌اند و حقوق متن اصلی متعلق به ناشر آن است.</div>
+</footer>
+<div class="toasts" id="toasts"></div>
+
+<script src="data/articles-index.js"></script>
+<script>
+window.CATS = {
+  stocks:{fa:"سهام معدنی ایران و آمریکا",en:"Iran & US Mining Stocks",c:"#22D3EE"},
+  precious:{fa:"فلزات گرانبها",en:"Precious Metals",c:"#F5C84C"},
+  battery:{fa:"فلزات باتری",en:"Battery Metals",c:"#3ECF8E"},
+  rare:{fa:"عناصر خاکی کمیاب",en:"Rare Earths",c:"#A78BFA"},
+  iron:{fa:"مس، آهن و فولاد",en:"Copper, Iron & Steel",c:"#E08D4F"},
+  geo:{fa:"اکتشاف و زمین‌شناسی",en:"Exploration & Geology",c:"#2DD4BF"},
+  market:{fa:"بازار و فناوری",en:"Market & Tech",c:"#F472B6"},
+  industry:{fa:"فلزات در صنعت",en:"Metals in Industry",c:"#57A6FF"},
+  politics:{fa:"سیاست و ژئوپلیتیک",en:"Politics & Geopolitics",c:"#F0605D"},
+  defense:{fa:"کاربردهای نظامی",en:"Defense Applications",c:"#A78BFA"},
+  analysis:{fa:"تحلیل قیمت و بازار",en:"Price & Market Analysis",c:"#F2B33D"}
+};
+</script>
+<script src="i18n.js"></script>
+<script>
+"use strict";
+(function(){
+  var I = window.KANENEGAR_I18N;
+  var ARTICLES = Array.isArray(window.ARTICLES_DATA) ? window.ARTICLES_DATA : [];
+  var CATS = window.CATS || {};
+  var params = new URLSearchParams(location.search);
+  var id = params.get("id") || params.get("article") || "";
+  var art = null;
+  for (var i = 0; i < ARTICLES.length; i++) {
+    if ((ARTICLES[i].id || "") === id || (ARTICLES[i].slug || "") === id) { art = ARTICLES[i]; break; }
+  }
+
+  function lang(){ return I ? I.lang() : "fa"; }
+  function t(k){ return I ? I.t(k) : k; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function faNum(v){ return String(v).replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];}); }
+  function num(v){ return lang()==="fa" ? faNum(v) : String(v); }
+  function catLabel(c){ var cat=CATS[c]; if(!cat) return c; return lang()==="en" ? (cat.en||cat.fa) : cat.fa; }
+  var DESKS={stocks:["آذر","سهام معدنی ایران و آمریکا"],precious:["زرین","طلا و فلزات گران‌بها"],battery:["مهرزاد","باتری و لیتیم"],rare:["شهبانو","عناصر کمیاب"],iron:["پولاد","مس، آهن و فولاد"],geo:["کوهیار","زمین‌شناسی و علم"],market:["تیرداد","بازار"],industry:["کاوه","صنعت معدن"],politics:["داریوش","سیاست و مقررات"],defense:["سپهر","دفاع و ژئوپلیتیک"],analysis:["فرزان","تحلیل"]};
+  function catColor(c){ return (CATS[c]&&CATS[c].c) || "#E08D4F"; }
+  function field(a,key){ if(lang()==="en" && a.en && a.en[key]!=null && a.en[key]!=="") return a.en[key]; return a[key]; }
+  function bodyBlocks(a){ if(lang()==="en" && a.en && Array.isArray(a.en.body) && a.en.body.length) return a.en.body; return a.body||[]; }
+  function hasEn(a){ return a.en && a.en.title && Array.isArray(a.en.body) && a.en.body.length; }
+  function readTime(a){ var w=0; bodyBlocks(a).forEach(function(b){ w+=String(b.x||b.text||b||"").split(/\s+/).length; }); return Math.max(1,Math.round(w/200)); }
+
+  function artSvg(c,seed){
+    var col=catColor(c), s=seed||0;
+    return '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g'+s+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".5"/><stop offset="1" stop-color="#0A0C10"/></linearGradient></defs><rect width="800" height="400" fill="url(#g'+s+')"/><g opacity=".25" stroke="'+col+'" fill="none" stroke-width="1.5"><path d="M0 300 Q200 250 400 290 T800 270"/><path d="M0 330 Q200 280 400 320 T800 300"/><path d="M0 360 Q200 310 400 350 T800 330"/></g><g opacity=".4" fill="'+col+'"><circle cx="150" cy="120" r="3"/><circle cx="320" cy="90" r="2"/><circle cx="500" cy="140" r="3"/><circle cx="650" cy="100" r="2"/><circle cx="720" cy="180" r="2.5"/></g></svg>';
+  }
+
+  function renderBody(blocks){
+    return blocks.map(function(b){
+      if(typeof b==="string") return "<p>"+esc(b)+"</p>";
+      var x=esc(b.x||b.text||"");
+      if(b.t==="h"||b.type==="h") return "<h3>"+x+"</h3>";
+      if(b.t==="q"||b.type==="q"){ var by=b.by?"<footer>— "+esc(b.by)+"</footer>":""; return "<blockquote>"+x+by+"</blockquote>"; }
+      return "<p>"+x+"</p>";
+    }).join("");
+  }
+
+  function render(){
+    var main=document.getElementById("main");
+    if(!art){
+      main.innerHTML='<div class="notfound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><h2>'+esc(lang()==="fa"?"مقاله یافت نشد":"Article not found")+'</h2><p>'+esc(lang()==="fa"?"شناسهٔ مقاله نامعتبر است یا حذف شده.":"The article ID is invalid or has been removed.")+'</p><a class="btn btn-primary" href="index.html">'+esc(t("backHome"))+'</a></div>';
+      return;
+    }
+    var L=lang();
+    var title=field(art,"title")||art.title;
+    var lede=field(art,"lede")||art.lede||"";
+    var blocks=bodyBlocks(art);
+    var facts=(L==="en"&&art.en&&art.en.facts)?art.en.facts:(art.facts||[]);
+    var tags=(L==="en"&&art.en&&art.en.tags)?art.en.tags:(art.tags||[]);
+    var src=art.src||{};
+    var col=catColor(art.cat);
+    var rt=readTime(art);
+    var dateStr=art.date?new Date(art.date+"T12:00:00").toLocaleDateString(L==="fa"?"fa-IR-u-ca-persian":"en-US",{year:"numeric",month:"long",day:"numeric"})+(L==="fa"?" ("+new Date(art.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+")":""):"";
+    var idx=ARTICLES.indexOf(art);
+    var prev=ARTICLES[idx+1], next=ARTICLES[idx-1];
+    var related=ARTICLES.filter(function(a){return a!==art&&a.cat===art.cat;}).slice(0,3);
+    var showFallback=L==="en"&&!hasEn(art);
+
+    document.title=title+" | "+(L==="fa"?"کانه‌نگار":"Kanenegar");
+
+    var html='';
+    html+='<div class="crumb"><a href="index.html">'+esc(t("navHome"))+'</a><span class="sep">/</span><a href="index.html#feed">'+esc(t("navFeed"))+'</a><span class="sep">/</span><span>'+esc(catLabel(art.cat))+'</span></div>';
+    html+='<div class="art-hero" style="--cc:'+col+'">'+artSvg(art.cat,idx)+'<div class="art-hero-in"><span class="cat-chip" style="color:'+col+';border-color:'+col+'66;background:'+col+'1a">'+esc(catLabel(art.cat))+'</span><h1 class="art-title">'+esc(title)+'</h1><p class="art-lede">'+esc(lede)+'</p><div class="meta-row">'+(L==="fa"&&DESKS[art.cat]?'<a href="index.html?desk='+art.cat+'#feed" style="color:var(--am,#F2B33D);font-weight:700;text-decoration:none">✍︎ <b>'+esc(DESKS[art.cat][0])+'</b> · میز هوشمند '+esc(DESKS[art.cat][1])+'</a><span class="dot"></span>':'')+'<span class="src">'+esc(src.name||art.source||"")+'</span><span class="dot"></span><span>'+esc(dateStr)+'</span><span class="dot"></span><span>'+num(rt)+' '+esc(t("minRead"))+'</span></div></div></div>';
+    html+='<div class="toolbar"><button class="btn btn-ghost" id="copyLinkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>'+esc(t("copyLink"))+'</button><button class="btn btn-ghost" id="shareBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>'+esc(t("shareArticle"))+'</button>'+(src.url?'<a class="btn btn-primary" href="'+esc(src.url)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'+esc(t("openOriginal"))+'</a>':'')+'</div>';
+    if(showFallback){ html+='<div class="fallback-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>'+esc(t("enFallback"))+'</span></div>'; }
+    if(facts.length){
+      html+='<div class="facts" style="--cc:'+col+'">';
+      facts.forEach(function(f){ var v=Array.isArray(f)?f[0]:(f.v||f.value||""); var l=Array.isArray(f)?f[1]:(f.l||f.label||""); html+='<div class="fact"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>'; });
+      html+='</div>';
+    }
+    html+='<div class="prose" style="--cc:'+col+'">'+renderBody(blocks)+'</div>';
+    if(art.mode==="summary"){ html+='<p class="copy-note" style="margin:18px 0 0;padding:12px 14px;border:1px solid #ffffff1f;border-radius:12px;color:#9AA3B2;font-size:.85rem;line-height:1.9">'+esc(("این مطلب خلاصه و بازنویسی فارسی کانه‌نگار از گزارش "+(src.name||art.source||"منبع")+" است و بخش «چشم‌انداز و تحلیل» نوشتهٔ خود کانه‌نگار است. حق نشر متن اصلی متعلق به ناشر آن است؛ برای متن کامل به منبع اصلی مراجعه کنید."))+'</p>'; }
+    if(tags.length){ html+='<div class="tags">'; tags.forEach(function(tg){ html+='<a class="tag" href="index.html?tag='+encodeURIComponent(tg)+'#feed">#'+esc(tg)+'</a>'; }); html+='</div>'; }
+    html+='<div class="reader-links"><a class="reader-link gold" href="market.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg><div><b>'+esc(t("readerMarketT"))+'</b><span>'+esc(t("readerMarketD"))+'</span></div></a><a class="reader-link blue" href="stocks.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><div><b>'+esc(t("readerStocksT"))+'</b><span>'+esc(t("readerStocksD"))+'</span></div></a></div>';
+    if(src.name||src.url){ html+='<div class="source-card"><div class="lbl">'+esc(t("source"))+'</div><h4>'+esc(src.name||art.source||"")+'</h4>'+(src.orig?'<div class="orig">'+esc(src.orig)+'</div>':'')+(src.url?'<a class="btn btn-ghost" href="'+esc(src.url)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'+esc(t("openOriginal"))+'</a>':'')+'</div>'; }
+    if(art.also&&art.also.length){ html+='<div class="source-card"><div class="lbl">همین خبر در رسانه‌های دیگر</div>'+art.also.map(function(x){return '<a class="btn btn-ghost" style="margin:4px" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.name||"منبع")+'</a>';}).join("")+'</div>'; }
+    html+='<div class="agent-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7Z"/><path d="m9 12 2 2 4-4"/></svg><span>'+esc(t("agentNote"))+'</span></div>';
+    if(prev||next){
+      html+='<div class="nav-row">';
+      html+=prev?'<a href="article.html?id='+encodeURIComponent(prev.id)+'"><span class="dir">→ '+esc(t("prev"))+'</span><span class="t">'+esc(field(prev,"title")||prev.title)+'</span></a>':'<span style="flex:1"></span>';
+      html+=next?'<a href="article.html?id='+encodeURIComponent(next.id)+'" style="text-align:end"><span class="dir">'+esc(t("next"))+' ←</span><span class="t">'+esc(field(next,"title")||next.title)+'</span></a>':'<span style="flex:1"></span>';
+      html+='</div>';
+    }
+    if(related.length){
+      html+='<div class="related"><h3>'+esc(t("related"))+'</h3><div class="rel-grid">';
+      related.forEach(function(r,i){ var rc=catColor(r.cat); html+='<a class="rel-card" href="article.html?id='+encodeURIComponent(r.id)+'" style="--cc:'+rc+'"><div class="ra">'+artSvg(r.cat,100+i)+'</div><div class="rb"><h4>'+esc(field(r,"title")||r.title)+'</h4><span>'+esc(catLabel(r.cat))+'</span></div></a>'; });
+      html+='</div></div>';
+    }
+    main.innerHTML=html;
+    var cl=document.getElementById("copyLinkBtn"); if(cl) cl.addEventListener("click",copyLink);
+    var sb2=document.getElementById("shareBtn2"); if(sb2) sb2.addEventListener("click",share);
+  }
+
+  function currentUrl(){ return location.href.split("#")[0]; }
+  function copyLink(){ navigator.clipboard.writeText(currentUrl()).then(function(){toast(t("linkCopied"));}).catch(function(){}); }
+  function share(){ var title=art?(field(art,"title")||art.title):document.title; if(navigator.share){navigator.share({title:title,url:currentUrl()}).catch(function(){});} else copyLink(); }
+  function toast(msg){ var box=document.getElementById("toasts"); var el=document.createElement("div"); el.className="toast"; el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7Z"/><path d="m9 12 2 2 4-4"/></svg><span></span>'; el.querySelector("span").textContent=msg; box.appendChild(el); setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},300);},2600); }
+
+  document.getElementById("shareBtn").addEventListener("click",share);
+  document.addEventListener("langchange",render);
+  if(art){
+    var main0=document.getElementById("main");
+    if(main0) main0.innerHTML='<p style="text-align:center;padding:80px 0;color:#9AA4B4">در حال بارگذاری…</p>';
+    fetch("data/a/"+encodeURIComponent(String(art.id).replace(/[^A-Za-z0-9_-]/g,"_"))+".json")
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(full){ var i=ARTICLES.indexOf(art); art=full; if(i>=0) ARTICLES[i]=full; render(); })
+      .catch(function(){ render(); });
+  } else render();
+})();
+</script>
+</body>
+</html>
