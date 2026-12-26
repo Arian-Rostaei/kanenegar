@@ -384,7 +384,7 @@ def fix_countries(s):
     if not isinstance(s, str):
         return s
     for w, r in COUNTRY_FIXES:
-        s = re.sub(r"(?<![\u0600-\u06FF])" + w + r"(?=$|[^\u0600-\u06FF]|ی|ای|‌)", r, s)
+        s = re.sub(r"(?<![آ-یپچژگکی])" + w + r"(?=$|[^آ-یپچژگکی]|ی|ای)", r, s)
     return s
 
 
