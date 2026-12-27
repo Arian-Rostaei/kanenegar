@@ -18,6 +18,9 @@ YAHOO = {"Au": "GC=F", "Ag": "SI=F", "Pt": "PL=F", "Pd": "PA=F",
          "Cu": "HG=F", "Ni": "NI=F", "Zn": "ZNC=F", "Al": "ALI=F", "Fe": "TIO=F"}
 STOOQ = {"Au": "xauusd", "Ag": "xagusd", "Pt": "xptusd", "Pd": "xpdusd"}
 GOLDAPI = {"Au": "XAU", "Ag": "XAG", "Pt": "XPT", "Pd": "XPD"}
+# قیمت رسمی سه‌ماههٔ بورس فلزات لندن (LME، مرجع خبرگزاری‌ها) از Westmetall؛ برای روی و آلومینیوم مرجع اصلی است
+WESTMETALL = {"Zn": "LME_Zn_cash", "Al": "LME_Al_cash"}
+STALE_DAYS = 10   # قیمتی که قدیمی‌تر از این باشد کنار گذاشته می‌شود
 
 
 def _req(u):
@@ -40,9 +43,43 @@ def yahoo(sym):
             continue
         t.append(dt.datetime.utcfromtimestamp(ts[i]).strftime("%Y-%m-%d"))
         p.append(round(float(c), 2))
-    last = (res.get("meta") or {}).get("regularMarketPrice")
-    last = round(float(last), 2) if last is not None else (p[-1] if p else None)
+    meta = res.get("meta") or {}
+    age = (dt.datetime.utcnow() - dt.datetime.utcfromtimestamp(meta.get("regularMarketTime") or 0)).days
+    last = meta.get("regularMarketPrice")
+    last = round(float(last), 2) if last is not None and age <= STALE_DAYS else None
+    if last is None and t and (dt.datetime.utcnow() - dt.datetime.strptime(t[-1], "%Y-%m-%d")).days <= STALE_DAYS:
+        last = p[-1]   # قیمت متا کهنه بود؛ آخرین قیمت بسته‌شدن تازه را بردار
+    if t and (dt.datetime.utcnow() - dt.datetime.strptime(t[-1], "%Y-%m-%d")).days > STALE_DAYS:
+        return None, None   # قرارداد منقضی یا بی‌معامله؛ کل داده کهنه است
     return last, ({"t": t, "p": p} if t else None)
+
+
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                      "august", "september", "october", "november", "december"], 1)}
+
+
+def westmetall(field):
+    """جدول قیمت نقدی LME؛ (آخرین قیمت، تاریخچهٔ یک‌ساله)."""
+    with urllib.request.urlopen(_req("https://www.westmetall.com/en/markdaten.php?action=table&field=" + field),
+                                timeout=25) as r:
+        page = r.read().decode("utf-8", "ignore")
+    pts = []
+    for row in re.findall(r"<tr>(.*?)</tr>", page, re.S):
+        cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        if len(cells) < 3: continue
+        m = re.match(r"(\d{1,2})\.\s*([A-Za-z]+)\s+(\d{4})", cells[0])
+        if not m or m.group(2).lower() not in MONTHS: continue
+        try:
+            d = dt.date(int(m.group(3)), MONTHS[m.group(2).lower()], int(m.group(1)))
+            pts.append((d, round(float(cells[2].replace(",", "")), 2)))
+        except ValueError:
+            continue
+    pts = sorted(set(pts))
+    since = dt.date.today() - dt.timedelta(days=366)
+    pts = [x for x in pts if x[0] >= since]
+    if not pts or (dt.date.today() - pts[-1][0]).days > STALE_DAYS:
+        return None, None
+    return pts[-1][1], {"t": [d.isoformat() for d, _ in pts], "p": [v for _, v in pts]}
 
 
 def stooq_hist(pair):
@@ -89,8 +126,16 @@ def main():
 
     for sym, ys in YAHOO.items():
         last, h = None, None
+        if sym in WESTMETALL:
+            try:
+                last, h = westmetall(WESTMETALL[sym])
+                if h: hist[sym] = h
+                print(f"{sym}: westmetall (LME) ok" if last else f"{sym}: westmetall stale")
+            except Exception as e:
+                print(f"{sym}: westmetall fail {str(e)[:60]}")
         try:
-            last, h = yahoo(ys)
+            if last is None:
+                last, h = yahoo(ys)
             if h:
                 hist[sym] = h
             print(f"{sym}: yahoo ok")
