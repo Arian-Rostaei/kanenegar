@@ -193,11 +193,70 @@ def _cut(txt):
     return txt[:cut].strip()
 
 
+LAST_AUTHOR = ""   # نام نویسندهٔ آخرین صفحه‌ای که extract_text خواند
+
+_BAD_AUTH = re.compile(r"http|www\.|@|staff|editor|desk|team|newsroom|admin|contributor|correspondent|agency|press|news|wire|\bnone\b|unknown|reuters|bloomberg|\bafp\b|associated|\bgroup\b|\bcorp|\binc\b|\bltd\b|eurasianet|^иа |\d", re.I)
+
+
+def _clean_author(x):
+    x = html.unescape(re.sub(r"<[^>]+>", " ", str(x or ""))).strip()
+    x = re.sub(r"^(?:by|written by|author)\s*:?\s+", "", x, flags=re.I)
+    x = re.sub(r"\s+", " ", x).strip(" ,;|-").split(", ")[0]
+    if not x or len(x) > 60 or _BAD_AUTH.search(x) or len(x.split()) > 5 or (x.isupper() and len(x) <= 6) or len(x) < 3:
+        return ""
+    return x
+
+
+def _names(v):
+    if isinstance(v, str): return [v]
+    if isinstance(v, dict):
+        if (v.get("@type") or "").lower() in ("organization", "newsmediaorganization"): return []
+        return [v.get("name", "")]
+    if isinstance(v, list):
+        out = []
+        for i in v: out += _names(i)
+        return out
+    return []
+
+
+def extract_author(page, source=""):
+    """نام نویسنده را از JSON-LD یا متاتگ‌ها می‌خواند؛ اگر نبود رشتهٔ خالی."""
+    cands = []
+    for m in re.finditer(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', page, re.S | re.I):
+        try: data = json.loads(m.group(1).strip())
+        except Exception: continue
+        stack = [data]
+        while stack and not cands:
+            cur = stack.pop()
+            if isinstance(cur, dict):
+                if "author" in cur and (cur.get("articleBody") or "Article" in str(cur.get("@type", "")) or "Posting" in str(cur.get("@type", ""))):
+                    cands = _names(cur["author"])
+                stack.extend(v for v in cur.values() if isinstance(v, (dict, list)))
+            elif isinstance(cur, list):
+                stack.extend(v for v in cur if isinstance(v, (dict, list)))
+        if cands: break
+    if not cands:
+        for key in ("author", "parsely-author", "sailthru.author", "byl", "dc.creator", "article:author"):
+            m = re.search(r'<meta[^>]+(?:name|property)=["\']' + re.escape(key) + r'["\'][^>]+content=["\']([^"\']+)', page, re.I) \
+                or re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:name|property)=["\']' + re.escape(key) + r'["\']', page, re.I)
+            if m: cands = re.split(r"\s*(?:,| and | & )\s*", m.group(1)); break
+    out, src = [], (source or "").lower()
+    for c in cands:
+        c = _clean_author(c)
+        if c and c.lower() != src and c.lower() not in src and c not in out:
+            out.append(c)
+    return "، ".join(out[:3])
+
+
 def extract_text(url, limit=60000):
+    global LAST_AUTHOR
+    LAST_AUTHOR = ""
     try:
         page = fetch(url)
     except Exception:
         return ""
+    try: LAST_AUTHOR = extract_author(page)
+    except Exception: LAST_AUTHOR = ""
     body = _jsonld(page)
     if len(body) > 400:
         return _cut(re.sub(r"\n{3,}", "\n\n", body))[:limit]

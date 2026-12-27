@@ -504,6 +504,9 @@ def main():
         if not fa:
             continue
         art = build(it, fa, real)
+        au = extract.LAST_AUTHOR
+        if au and au.lower() not in (src or "").lower():
+            art["src"]["author"] = au
         if it.get("desk_hint") == "stocks":
             art["cat"] = "stocks"
         if it["kind"] == "analysis" and art["cat"] in ("market", "industry", "precious", "copper"):

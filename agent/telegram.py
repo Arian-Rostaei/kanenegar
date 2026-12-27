@@ -49,7 +49,8 @@ def fmt(a):
     meta = []
     if desk.get("name"): meta.append(f"✍︎ {e(desk['name'])} · میز هوشمند {e(desk.get('fa',''))}")
     src = (a.get("src") or {}).get("name") or a.get("source")
-    if src: meta.append("منبع: " + e(src))
+    au = (a.get("src") or {}).get("author")
+    if src: meta.append("منبع: " + e(src) + (f" (نوشتهٔ {e(au)})" if au else ""))
     if meta: lines += ["", " | ".join(meta)]
     url = SITE + "article.html?id=" + urllib.parse.quote(a.get("id", ""))
     lines += ["", f'🔗 <a href="{url}">مشاهدهٔ خبر در سایت</a>']
