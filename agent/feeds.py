@@ -124,7 +124,11 @@ NEG_WORDS = ["fencer", "fencing", "sponsor", "won gold", "wins gold", "gold meda
              "jeweller", "ski", "skiing", "halfpipe", "resort", "tanker", "naval mine", "sea mine", "landmine",
              "land mine", "minefield", "obituary", "passed away", "bitcoin", "crypto", "cryptocurrency",
              "olympic", "medal", "football", "soccer", "gold medal", "golden globe",
-             "enriched uranium", "enrichment", "nuclear deal", "nuclear talks", "pork", "restaurant", "recipe", "wedding", "horoscope"]
+             "enriched uranium", "enrichment", "nuclear deal", "nuclear talks", "pork", "restaurant", "recipe", "wedding", "horoscope",
+             "nfl", "nba", "mlb", "nhl", "quarterback", "touchdown", "head coach", "playoff", "police officer", "world record",
+             "pull-up", "push-up", "k-pop", "kpop", "bulgari", "cartier", "tiffany", "fashion", "pop-up", "red carpet", "celebrity",
+             "actor", "actress", "singer", "album", "travel", "tourism", "hotel", "hilton", "e-bike", "youtuber", "youtubers",
+             "gold coast", "golden state", "gold cup", "hotpot"]
 
 # زمین‌شناسیِ مرتبط با معدن و منابع (نه زلزله و آتش‌فشان و یخ قطبی)
 ECON_GEO = ["ore", "deposit", "deposits", "mineral", "minerals", "critical minerals", "lithium", "rare earth",

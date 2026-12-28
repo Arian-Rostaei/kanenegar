@@ -138,6 +138,7 @@ def relevant(it):
     if it.get("fa"):
         return bool(FA_STOCK.search(it["title"]))
     blob = (it["title"] + " " + it["summary"]).lower()
+    blob = POSSESSIVE_MINE.sub(" ", blob)  # «mine» در معنای «مال من» (mine were bad) معدن نیست
     if _has(it["title"].lower(), feeds.NEG_WORDS):
         return False
     if QUAKE_SMALL.search(it["title"]) or JUNK_TITLE.search(it["title"]):
@@ -235,7 +236,8 @@ def same_story_fa(title, others):
 
 
 QUAKE_SMALL = re.compile(r"\b(?:magnitude|M)\s?-?([0-3]\.\d|4\.[0-4])\b|\b([0-3]\.\d|4\.[0-4])[- ]magnitude", re.I)
-JUNK_TITLE = re.compile(r"\bETF\b.*\b(holdings|composition)\b|\bstock (price|quote)\b|\bprice (and|&) (composition|holdings)\b", re.I)
+POSSESSIVE_MINE = re.compile(r"\b(?:of mine|mine (?:was|were|is|are|too)|yours and mine|unfortunately mine)\b")
+JUNK_TITLE = re.compile(r"\bprice today\s*\||\bper ounce\s*\|\s*24|\bstock forecast\b|\bprice analysis today\s*\||\bstock price and data\b|\bETF\b.*\b(holdings|composition)\b|\bstock (price|quote)\b|\bprice (and|&) (composition|holdings)\b", re.I)
 
 
 def clean_source(name, url):
