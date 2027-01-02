@@ -1,0 +1,101 @@
+[
+ {
+  "no": 1,
+  "date": "2026-12-25",
+  "from": "2026-12-19",
+  "intro": "مروری کوتاه بر مهم‌ترین خبرهای معدن، فلزات، بازار و زمین‌شناسی در هفته‌ای که گذشت.",
+  "sections": [
+   {
+    "key": "mining",
+    "name": "معدن و فلزات",
+    "items": [
+     {
+      "id": "timeline-los-bronces-spill-from-power-failure-to-9e46f6",
+      "title": "سقوط آب‌نمک لوس برونس: از قطع برق تا تعطیلی معدن",
+      "text": "قطعی برق منجر به ریزش آب‌نمک به رودخانه شد و پس از چندین نشت، معدن لوس برونس به‌صورت اضطراری بسته شد.",
+      "source": "MINING.COM",
+      "date": "2026-12-25",
+      "cat": "industry"
+     },
+     {
+      "id": "xcmg-s-battery-electric-xde150es-water-truck-in--605c9b",
+      "title": "کامیون آب‌رسان برقی XDE۱۵۰ES شرکت XCMG در پیلبارا",
+      "text": "کامیون آب‌رسان برقی XDE۱۵۰ES با باتری ۱٬۸۷۶ kWh و قابلیت شارژ ۳ MW در معدن ایلیوانا استرالیا به‌کار گرفته شد.",
+      "source": "International Mining",
+      "date": "2026-12-25",
+      "cat": "battery"
+     },
+     {
+      "id": "us-china-trade-truce-extension-dispels-fears-of--c824c7",
+      "title": "تمدید توافق تجاری آمریکا-چین، ترس ممنوعیت عناصر کمیاب را از بین می‌برد",
+      "text": "تمدید توافق تجاری شش ماهه بین واشنگتن و پکن، جریان تأمین عناصر کمیاب به آمریکا را حفظ کرد و مانع اعمال فهرست سیاه فوری شد.",
+      "source": "Asia Times",
+      "date": "2026-12-25",
+      "cat": "rare"
+     }
+    ]
+   },
+   {
+    "key": "market",
+    "name": "بازار، سهام و اقتصاد",
+    "items": [
+     {
+      "id": "china-s-huayou-eyes-322m-andrada-takeover-8ebbbc",
+      "title": "هوایو چینی ۳۲۲ میلیون دلاری برای خرید اندرادا ماینینگ",
+      "text": "شرکت هوایو کبالت چین در حال مذاکرات پیشرفته برای تملک اندرادا ماینینگ با هدف گسترش دسترسی به معادن قلع، تانتالوم و لیتیم در نامیبیا است.",
+      "source": "The Northern Miner",
+      "date": "2026-12-25",
+      "cat": "stocks"
+     },
+     {
+      "id": "adyton-reports-wapolu-pilot-scale-mining-and-pla-0ecca8",
+      "title": "آدیتون: راه‌اندازی معدن و کارخانهٔ پایلوت واپولو در ۲۰۲۶",
+      "text": "شرکت آدیتون منابع با کسب مجوزهای کلیدی، عملیات معدن‌کاری و راه‌اندازی کارخانهٔ مقیاس آزمایشی در پروژهٔ واپولو را در دسامبر ۲۰۲۶ آغاز کرد.",
+      "source": "The Globe and Mail",
+      "date": "2026-12-25",
+      "cat": "stocks"
+     },
+     {
+      "id": "seabridge-gold-jumps-12-as-british-columbia-rest-841ed3",
+      "title": "سایبریج گلد ۱۲ درصد رشد کرد؛ بازگشت مجوز محیط‌زیستی پروژه KSM",
+      "text": "سهام سایبریج گلد پس از احیای گواهی ارزیابی محیط‌زیستی پروژه طلای KSM در بریتیش کلمبیا با رشد ۱۲ درصدی مواجه شد.",
+      "source": "Proactive financial news",
+      "date": "2026-12-25",
+      "cat": "stocks"
+     }
+    ]
+   },
+   {
+    "key": "science",
+    "name": "علم و زمین‌شناسی",
+    "items": [
+     {
+      "id": "unesco-warns-that-a-mediterranean-tsunami-is-ine-a00a51",
+      "title": "یونسکو: سونامی مدیترانه‌ای حتماً رخ خواهد داد",
+      "text": "یونسکو هشدار داد که در دریای مدیترانه سونامی حتماً در آینده نزدیک رخ خواهد داد.",
+      "source": "ScienceDaily",
+      "date": "2026-12-24",
+      "cat": "geo"
+     },
+     {
+      "id": "small-earthquake-hits-ross-county-usgs-reports-98091a",
+      "title": "زمین‌لرزهٔ کوچک در شهرستان راس، ام‌تی‌اس گزارش داد",
+      "text": "یک لرزش ۳٫۰ ریشتری در پارک ایالتی Paint Creek، در جنوب‌غربی راس، حدود ۲٫۵ مایل زیر سطح زمین ثبت شد.",
+      "source": "AOL.com",
+      "date": "2026-12-24",
+      "cat": "geo"
+     },
+     {
+      "id": "m5-3-south-sandwich-islands-earthquake-usgs-and--cb2ca1",
+      "title": "اختلاف عمق زلزله ۵٫۳ در جزایر ساندویچ جنوبی بین USGS و GFZ",
+      "text": "زلزلهٔ مگنیتود ۵٫۳ در جزایر ساندویچ جنوبی، USGS عمق ۳۵ km و GFZ عمق ۱۰ km را گزارش می‌کند.",
+      "source": "Tech Times",
+      "date": "2026-12-24",
+      "cat": "geo"
+     }
+    ]
+   }
+  ],
+  "count": 203
+ }
+]
